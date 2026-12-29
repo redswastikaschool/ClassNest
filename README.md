@@ -80,3 +80,7 @@ Because of this:
 ## Putting the site online
 Repository **Settings → Pages → Build and deployment**: Source **Deploy from a branch**, Branch **main**, folder **/ (root)** → Save.
 The site is then live at `https://redswastikaschool.github.io/ClassNest/`, and every commit to `main` republishes it automatically.
+
+## Adding students
+
+In **Settings → Students**, choose your class list file (Excel .xlsx or CSV) or paste rows copied from Excel or Google Sheets. Columns can be in any order (name, register no., gender, class) and extra columns are ignored. You see a preview first; students already in the list get their details updated instead of being added twice. Then press **Save changes**.
