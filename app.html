@@ -2731,7 +2731,6 @@ function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avT
  <h3 style="font-size:18px;margin:6px 0">Add students</h3>
  <div class="addw">
   <div class="card"><b>Paste names</b><p class="note" style="margin:2px 0 6px">One per line, or separated by commas. Add B or G after a name for gender, e.g. "Aisha G".</p><textarea id="pasteStu" rows="5" placeholder="Aisha, G&#10;Ben, B&#10;Chen Wei"></textarea><button class="pri" data-act="pasteAdd" style="margin-top:6px;width:100%">Add these names</button></div>
-  <div class="card"><b>From a photo</b><p class="note" style="margin:2px 0 6px">Take or choose a photo of your class list. The app reads the names for you, then you check them below.</p><label class="photo"><input type="file" id="stuPhoto" accept="image/*"><span>Choose photo</span></label><p class="note" id="photoMsg" aria-live="polite" style="margin:6px 0 0"></p></div>
  </div>
  <h3 style="font-size:18px;margin:14px 0 6px">Students <span class="note" id="stuCount">${c.students.length}</span></h3>
  <div class="list" id="stuList">${c.students.map(s=>stuRow(s)).join('')}</div>
