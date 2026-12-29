@@ -10,69 +10,6 @@
 <meta name="apple-mobile-web-app-title" content="ClassNest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#19D3C5">
-<script src="firebase-config.js"></script>
-<script>
-/* ClassNest account layer: Firebase sign-in + sync. Active only when firebase-config.js holds a real config. */
-(()=>{const CFG=window.CN_FIREBASE;
- if(!CFG||!CFG.apiKey||/PASTE|YOUR_/i.test(CFG.apiKey)||window.claude)return;
- const V='13.3.0',U=m=>`https://www.gstatic.com/firebasejs/${V}/firebase-${m}.js`;
- let resolveUser;const userP=new Promise(r=>resolveUser=r);let F=null,curUser=null;
- const fbP=(async()=>{const [app,auth,fs]=await Promise.all([import(U('app')),import(U('auth')),import(U('firestore'))]);
-  const {storage:_s,...opts}=CFG,a=app.initializeApp(opts);let db;try{db=fs.initializeFirestore(a,{localCache:fs.persistentLocalCache({tabManager:fs.persistentMultipleTabManager()})})}catch(e){db=fs.getFirestore(a)}
-  F={app,auth,fs,a,au:auth.getAuth(a),db};return F})();
- /* the same claude.use() interface the app already talks to */
- const api={
-  user:async()=>{const u=await userP;return{id:async()=>u.uid,email:u.email}},
-  db:async()=>{await userP;const f=await fbP;const ref=p=>f.fs.doc(f.db,p);
-   return{doc:p=>({get:async()=>{const s=await f.fs.getDoc(ref(p));return s.exists()?s.data():null},set:o=>f.fs.setDoc(ref(p),o),delete:()=>f.fs.deleteDoc(ref(p))})}},
-  /* Notes PDFs are not stored in Firebase: they stay on the device and in backup files. */
-  assets:async()=>null};
- window.claude={use:n=>api[n]?api[n]():Promise.resolve(null)};
- window.cnAccount=()=>curUser?`<div class="privacy" style="background:light-dark(#f3efff,#221c38);border-color:light-dark(#ddd2ff,#3b2f66)"><h4>Account</h4><p style="margin:0 0 8px;font-size:14px">Signed in as <b>${String(curUser.email||curUser.displayName||'teacher').replace(/[&<>"']/g,'')}</b>. Your classes sync to this account.</p><button data-act="signOut">Sign out</button></div>`:'';
- window.cnSignOut=async()=>{const f=await fbP;try{localStorage.removeItem('classnest');localStorage.removeItem('classcrew');localStorage.removeItem('cn-uid')}catch(e){}try{indexedDB.deleteDatabase('classnest')}catch(e){}await f.auth.signOut(f.au);location.reload()};
- /* sign-in screen */
- const css=`#cnGate{position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#19D3C5,#38bdf8 55%,#818cf8);font:16px/1.5 Inter,Nunito,system-ui,sans-serif;color:#0f172a;overflow:auto}
- #cnGate .gc{width:min(420px,100%);background:#fff;border-radius:26px;box-shadow:0 24px 60px #0f172a40;padding:28px 26px 22px;text-align:center}
- #cnGate h1{font:900 32px/1 "Baloo 2",Nunito,system-ui,sans-serif;margin:10px 0 2px;color:#4f46e5}#cnGate p{margin:4px 0 16px;color:#475569;font-weight:600}
- #cnGate .logo{width:72px;height:72px;margin:0 auto;display:block;border-radius:18px}
- #cnGate button,#cnGate input{font:inherit;width:100%;min-height:48px;border-radius:14px}
- #cnGate .g{display:flex;align-items:center;justify-content:center;gap:10px;background:#fff;border:1.5px solid #cbd5e1;box-shadow:0 1px 2px #0f172a14;font-weight:800;cursor:pointer;color:#0f172a}
- #cnGate .g:hover{background:#f8fafc}
- #cnGate .or{display:flex;align-items:center;gap:10px;margin:16px 0 12px;color:#94a3b8;font-weight:700;font-size:13px}#cnGate .or:before,#cnGate .or:after{content:"";flex:1;height:1px;background:#e2e8f0}
- #cnGate input{border:1.5px solid #cbd5e1;background:#fff;padding:0 14px;margin-bottom:8px;color:#0f172a}#cnGate input:focus{outline:3px solid #a5b4fc;border-color:#4f46e5}
- #cnGate .p{background:#4f46e5;border:0;box-shadow:0 4px 14px #4f46e555;font-weight:800;cursor:pointer;color:#fff;margin-top:4px}#cnGate .p:hover{background:#4338ca}
- #cnGate .p:disabled{opacity:.6}
- #cnGate .links{display:flex;justify-content:space-between;gap:8px;margin-top:12px}#cnGate .links button{width:auto;min-height:40px;background:none;box-shadow:none;border:0;color:#4f46e5;font-weight:700;font-size:15px;white-space:nowrap;text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:0 2px}
- #cnGate .msg{min-height:1.4em;margin:10px 0 0;font-weight:700;font-size:14px}#cnGate .msg.err{color:#dc2626}#cnGate .msg.ok{color:#059669}
- #cnGate .fine{font-size:12.5px;color:#64748b;margin:14px 0 0;font-weight:600}
- #cnGate .wait{font-weight:700;color:#475569}`;
- const logo=`<img class="logo" src="icons/logo.svg" alt="">`;
- let mode='in';
- function gate(html){let g=document.getElementById('cnGate');if(!g){const s=document.createElement('style');s.textContent=css;document.head.appendChild(s);g=document.createElement('div');g.id='cnGate';g.setAttribute('role','dialog');g.setAttribute('aria-modal','true');g.setAttribute('aria-label','Sign in to ClassNest');document.body.appendChild(g);document.body.style.overflow='hidden'}g.innerHTML=`<div class="gc">${logo}<h1>ClassNest</h1>${html}</div>`;return g}
- function form(){const t={in:['Welcome back! Sign in to see your classes.','Sign in'],up:['Create your teacher account.','Create account'],reset:['We\'ll email you a link to choose a new password.','Send reset link']}[mode];
-  const g=gate(`<p>${t[0]}</p>${mode=='reset'?'':`<button class="g" data-g="google"><svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>Continue with Google</button><div class="or">or use email</div>`}
-   <form id="cnF" novalidate><input id="cnE" type="email" autocomplete="email" placeholder="you@school.edu.sg" aria-label="Email" required>${mode=='reset'?'':`<input id="cnP" type="password" autocomplete="${mode=='up'?'new-password':'current-password'}" placeholder="Password${mode=='up'?' (at least 8 characters)':''}" aria-label="Password" required>`}
-   <button class="p" type="submit">${t[1]}</button></form>
-   <div class="links">${mode=='in'?'<button data-g="up">Create an account</button><button data-g="reset">Forgot password?</button>':'<button data-g="in">Back to sign in</button>'}</div>
-   <p class="msg" id="cnM" aria-live="polite"></p><p class="fine">Your class data is private to your account. Only you can see it.</p>`);
-  const e=g.querySelector('#cnE');e&&setTimeout(()=>e.focus(),50)}
- const say=(t,ok)=>{const m=document.getElementById('cnM');if(m){m.textContent=t;m.className='msg '+(ok?'ok':'err')}};
- const nice=c=>({'auth/invalid-credential':'That email and password don\'t match. Try again or reset your password.','auth/wrong-password':'That password isn\'t right.','auth/user-not-found':'No account uses that email yet. Create one below.','auth/email-already-in-use':'An account already uses that email. Sign in instead.','auth/weak-password':'Choose a password of at least 8 characters.','auth/invalid-email':'Enter a valid email address.','auth/too-many-requests':'Too many tries. Wait a minute, then try again.','auth/network-request-failed':'You seem to be offline. Check the internet connection.','auth/popup-closed-by-user':'Google sign-in was closed before it finished.','auth/unauthorized-domain':'This web address isn\'t allowed to sign in yet. Add it in Firebase → Authentication → Settings → Authorized domains.','auth/operation-not-allowed':'This sign-in method is turned off. Turn it on in Firebase → Authentication → Sign-in method.'}[c]||'Something went wrong. Please try again.');
- document.addEventListener('click',async e=>{const b=e.target.closest&&e.target.closest('#cnGate [data-g]');if(!b)return;e.preventDefault();const k=b.dataset.g;
-  if(k=='google'){const f=await fbP;try{const p=new f.auth.GoogleAuthProvider();p.setCustomParameters({prompt:'select_account'});await f.auth.signInWithPopup(f.au,p)}catch(err){if(err.code=='auth/popup-blocked'||err.code=='auth/cancelled-popup-request'){try{await f.auth.signInWithRedirect(f.au,new f.auth.GoogleAuthProvider())}catch(e2){say(nice(e2.code))}}else say(nice(err.code))}return}
-  mode=k;form()});
- document.addEventListener('submit',async e=>{if(e.target.id!='cnF')return;e.preventDefault();const f=await fbP,em=document.getElementById('cnE').value.trim(),pw=document.getElementById('cnP'),btn=e.target.querySelector('.p');
-  if(!/^\S+@\S+\.\S+$/.test(em)){say('Enter a valid email address.');return}if(pw&&!pw.value){say('Enter your password.');return}if(mode=='up'&&pw.value.length<8){say('Choose a password of at least 8 characters.');return}
-  btn.disabled=true;try{if(mode=='reset'){await f.auth.sendPasswordResetEmail(f.au,em);say('Check your inbox for a reset link.',true)}else if(mode=='up')await f.auth.createUserWithEmailAndPassword(f.au,em,pw.value);else await f.auth.signInWithEmailAndPassword(f.au,em,pw.value)}catch(err){say(nice(err.code))}btn.disabled=false});
- const start=()=>{gate('<p class="wait">Opening your classroom…</p>');
-  fbP.then(f=>{f.auth.getRedirectResult(f.au).catch(()=>{});f.auth.onAuthStateChanged(f.au,u=>{
-   if(!u){curUser=null;form();return}
-   let last=null;try{last=localStorage.getItem('cn-uid')}catch(e){}
-   if(last&&last!==u.uid){try{localStorage.removeItem('classnest');localStorage.removeItem('classcrew');localStorage.setItem('cn-uid',u.uid)}catch(e){}try{indexedDB.deleteDatabase('classnest')}catch(e){}location.reload();return}
-   try{localStorage.setItem('cn-uid',u.uid)}catch(e){}
-   curUser=u;resolveUser(u);const g=document.getElementById('cnGate');g&&g.remove();document.body.style.overflow=''})}).catch(()=>gate('<p class="wait">ClassNest couldn\'t reach the sign-in service. Check the internet connection and reload the page.</p>'))};
- document.readyState=='loading'?document.addEventListener('DOMContentLoaded',start):start()})();
-</script>
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -1565,6 +1502,7 @@ function newClass(name,names){return{id:uid(),name,students:names.map((n,i)=>({i
 let S={classes:[newClass('Year 4 Maple',SAMPLE)],cur:0,v:1};
 S.classes[0].sample=true;
 try{const l=localStorage.getItem('classnest')||localStorage.getItem('classcrew');if(l)S=JSON.parse(l)}catch(e){}
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 function migrate(){S.classes.forEach(c=>{if(c.sample&&c.eggGoal==20)c.eggGoal=10;c.panel=c.panel||'goal';c.avType=['anime','hood','hero'].includes(c.avType)&&(c.avType!='hero'||typeof HEROI!='undefined')?c.avType:'animal';c.checks=(c.checks||[]).map(k=>k.st?k:{id:uid(),name:k.name,due:'',st:Object.fromEntries(Object.entries(k.done||{}).filter(([,v])=>v).map(([id])=>[id,'S']))});if(c.sample)c.students.forEach(s=>{if(s.g==null)s.g=SAMPLE_G[s.name]||''});c.students.forEach(s=>{if(s.g==null)s.g=''});if(!c.rw)c.rw={tiers:JSON.parse(JSON.stringify(DEFAULT_TIERS)),spins:[]}});S.period=S.period||'week';if((S.v||1)<2){S.classes.forEach(c=>{c.avType='animal'});S.v=2}}migrate();
 let tab='class',sel=new Set(),multi=false,db=null,docRef=null,saveT=null;
 const C=()=>S.classes[S.cur]||S.classes[0];
