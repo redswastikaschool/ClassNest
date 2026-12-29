@@ -17,31 +17,29 @@ Teachers open the web app address and are signed in with their school Google acc
 Each teacher's classes, attendance, homework, checklists, notes, PDFs and writing are saved in their own folder inside **ClassNest data** in the Drive of the account that deploys the script.
 A teacher can only ever reach their own folder: the folder is chosen from the signed-in account, never from the page. Their backups and spreadsheet downloads go to a **Backups and exports** folder shared with them (Google Drive → Shared with me).
 
-### One-time setup (about 20 minutes)
-Use a school Google account that will stay with the school, ideally a shared admin account such as `classnest@…`. The data lives in its Drive.
+### One-time setup (about 10 minutes, all in the browser)
+Nothing needs installing. Use a school Google account that will stay with the school, ideally a shared admin account such as `classnest@…`. The data lives in its Drive.
 
-1. Turn on the Apps Script API: <https://script.google.com/home/usersettings> → **Google Apps Script API** → On.
-2. Create the project: <https://script.google.com> → **New project** → rename it **ClassNest**. Project Settings (gear) → copy the **Script ID**.
-3. Give GitHub permission to publish. On a computer with Node.js installed, run:
-   `npx @google/clasp@2.4.2 login`
-   and sign in with the same school account. This creates a file called `.clasprc.json` in your home folder.
-4. In this repository on GitHub: **Settings → Secrets and variables → Actions**
-   - **New repository secret** `CLASPRC_JSON`: paste the whole contents of `.clasprc.json`. Never commit this file.
-   - **Variables** tab → **New repository variable** `APPS_SCRIPT_ID`: the Script ID from step 2.
-5. **Actions** tab → **Publish to Google Apps Script** → **Run workflow**. This copies ClassNest into the Apps Script project.
-6. In the Apps Script editor: **Deploy → New deployment** → type **Web app**.
+1. Go to <https://script.google.com> → **New project** → rename it **ClassNest**.
+2. **Code.gs:** delete what's there and paste in the whole of [`apps-script/Code.js`](apps-script/Code.js) from this repository.
+3. **Settings:** Project Settings (gear) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace it with [`apps-script/appsscript.json`](apps-script/appsscript.json).
+4. Click **Save** (disk icon).
+5. **Deploy → New deployment** → gear next to "Select type" → **Web app**.
    - Execute as: **Me**
    - Who has access: **Anyone within** your school's domain
-   - **Deploy**, then approve the permission screen (it asks for Drive, to save teachers' data).
-   - Copy the **Web app URL** (this is the address to give teachers) and the **Deployment ID**.
-7. Back on GitHub, add one more variable: `APPS_SCRIPT_DEPLOYMENT_ID` = the Deployment ID.
+   - **Deploy**, then approve the permission screen. It asks for Drive (to save teachers' data) and to connect to an external service (to load ClassNest from GitHub).
+6. Copy the **Web app URL**. That's the address to give teachers.
 
-From now on, every change pushed to `main` updates the same web app address within about a minute.
-
-**No Node.js?** You can do steps 3 to 5 by hand instead: in the Apps Script editor, paste `apps-script/Code.js` into `Code.gs`, add an HTML file named `index` and paste in the whole `index.html`, and in Project Settings tick *Show "appsscript.json"* and paste in `apps-script/appsscript.json`. Updates then also need pasting by hand.
+### How updates work
+The Apps Script project loads ClassNest from this repository's `index.html`.
+- **Every change pushed to `main` goes live by itself within about 10 minutes.** No redeploying.
+- To see a change straight away, open the web app address with `?refresh=1` added to the end.
+- If GitHub can't be reached, teachers get the last good copy, which is kept in the ClassNest data folder.
+- Only `apps-script/Code.js` and `appsscript.json` need pasting again, and only if they change, which is rare. After pasting, choose **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The address stays the same.
+- This repository must stay **public**, so the script can read `index.html`. Student data is never in the repository: it's only in the school's Drive.
 
 ### Good to know
-- **Versions:** each automatic update creates an Apps Script version, and a project can keep up to 200. If publishing stops with a version error, delete old versions in the Apps Script editor (Project history).
+- **Who controls the app:** anyone who can push to this repository changes what teachers run, so keep push access to trusted staff.
 - **If the deploying account leaves the school,** transfer ownership of the **ClassNest data** folder and the script first, or teachers' data goes with it.
 - **Inside Apps Script, the microphone is blocked,** so the noise meter can't listen. Teachers can still tap the birds by hand. Full screen may also be unavailable.
 - **Speed:** each save travels to Google Drive, so the first load of a large class can take a few seconds. The app keeps working with its local copy in the meantime.
