@@ -16,7 +16,7 @@ Every push to `main` updates both automatically.
 ## Teacher logins with Google Apps Script
 
 Teachers open the web app address and are signed in with their school Google account. Only accounts in the school's Google Workspace can open it.
-Each teacher's own classes, notes, PDFs and writing are saved in their own folder inside **ClassNest data** in the Drive of the account that deploys the script.
+Each teacher's own classes are saved in their own folder inside **ClassNest data** in the Drive of the account that deploys the script. **Notes (PDFs and the writing on them) are never uploaded:** they stay on the device and browser where they were made, and are included in that device's backup file.
 A teacher can only ever reach their own folder: the folder is chosen from the signed-in account, never from the page. Their backups and spreadsheet downloads go to a **Backups and exports** folder shared with them (Google Drive → Shared with me).
 
 ### Sharing a class between teachers

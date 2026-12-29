@@ -32,15 +32,12 @@
  const api={
   user:async()=>{const w=await whoP;return{id:async()=>'me',email:w.email}},
   db:async()=>{await whoP;return{doc:p=>{const k=keyOf(p);return{get:async()=>{const t=await call('apiGet',k);return t?JSON.parse(t):null},set:o=>call('apiSet',k,JSON.stringify(o)),delete:()=>call('apiDel',k)}}}},
-  assets:async()=>{await whoP;return{
-   upload:async blob=>{const id='b'+rid(),n=Math.max(1,Math.ceil(blob.size/PART));for(let i=0;i<n;i++)await call('apiSet','blob_'+id+'_'+i,await toB64(blob.slice(i*PART,(i+1)*PART)));await call('apiSet','blob_'+id,JSON.stringify({n,size:blob.size,type:blob.type||'application/pdf'}));return{id,url:''}},
-   get:async id=>{const m=await call('apiGet','blob_'+id);if(!m)return null;const {n,size}=JSON.parse(m),out=new Uint8Array(size);let o=0;for(let i=0;i<n;i++){const b=await call('apiGet','blob_'+id+'_'+i);if(!b)return null;const u=fromB64(b);out.set(u,o);o+=u.length}return out},
-   delete:async id=>{const m=await call('apiGet','blob_'+id);const n=m?JSON.parse(m).n:0;for(let i=0;i<n;i++)await call('apiDel','blob_'+id+'_'+i);await call('apiDel','blob_'+id)}}},
+  /* Notes (PDFs and writing) stay on the teacher's own device, so no file storage is offered here. */
   classShare:async()=>{const w=await whoP;return{me:w.email,list:()=>call('apiShareList'),create:(d,em)=>call('apiShareCreate',d,em),add:(id,e)=>call('apiShareAdd',id,e),remove:(id,e)=>call('apiShareRemove',id,e),stop:id=>call('apiShareStop',id),sync:(id,rev,ops)=>call('apiShareSync',id,rev,ops)}},
   downloads:async()=>{await whoP;return{save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const r=await call('apiSaveFile',filename,await toB64(blob),blob.type||'application/octet-stream');
    toast(`Saved <b>${String(r.name).replace(/[&<>"']/g,'')}</b> to Google Drive. <a href="${r.folderUrl}" target="_blank" rel="noopener" style="color:#a5f3fc">Open folder</a>`);return true}}}};
  window.claude={use:n=>api[n]?api[n]():Promise.resolve(null)};
- window.cnAccount=()=>who?`<div class="privacy" style="background:light-dark(#f3efff,#221c38);border-color:light-dark(#ddd2ff,#3b2f66)"><h4>Account</h4><p style="margin:0;font-size:14px">Signed in as <b>${String(who.email).replace(/[&<>"']/g,'')}</b> with your school Google account. Your classes, notes and PDFs are saved in the school's ClassNest Drive, in a folder only you can use. Backups and spreadsheets you save appear in Google Drive under <b>Shared with me → Backups and exports</b>.</p></div>`:'';
+ window.cnAccount=()=>who?`<div class="privacy" style="background:light-dark(#f3efff,#221c38);border-color:light-dark(#ddd2ff,#3b2f66)"><h4>Account</h4><p style="margin:0;font-size:14px">Signed in as <b>${String(who.email).replace(/[&<>"']/g,'')}</b> with your school Google account. Your classes are saved in the school's ClassNest Drive, in a folder only you can use. Notes, PDFs and your writing on them stay on this device only. Backups and spreadsheets you save appear in Google Drive under <b>Shared with me → Backups and exports</b>.</p></div>`:'';
 })();
 </script>
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
@@ -2751,7 +2748,7 @@ function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avT
  </section>
  <section class="stp" data-p="data" ${setTab=='data'?'':'hidden'}>
   <h3 style="margin:4px 0">Backup, restore and privacy</h3>
-  <p class="note">${docRef?'Your classes, notes and PDFs are saved to your account. A backup file is still a good safety copy.':'Everything is saved in this browser on this device only. Make a backup now and then, especially before clearing browser data or changing devices.'}</p>
+  <p class="note">${docRef?'Your classes are saved to your account. Notes stay on this device, so download a backup now and then to keep a copy of them.':'Everything is saved in this browser on this device only. Make a backup now and then, especially before clearing browser data or changing devices.'}</p>
   <div class="row"><button class="pri" data-act="bkSave">Download backup</button><label style="display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:12px;background:var(--panel);font-weight:800;box-shadow:0 1px 0 var(--line),0 0 0 1.5px var(--line);cursor:pointer">Restore from backup<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
   <p class="note" id="bkMsg">The backup includes all classes, students, points, homework, checklists, and your Notes library with its PDFs and writing.</p>
   ${abCard()}${window.cnAccount?window.cnAccount():''}<div class="privacy"><h4>Student privacy</h4><ul><li>${docRef?'Class data is stored in your own account and is not shared with other users.':'Class data stays in this browser on this device. Nothing is sent to anyone else.'}</li><li>No ads, and no tracking of students.</li><li>Keep only what you need: first names are enough. Delete a class from Settings → Class at the end of the year.</li><li>The noise meter listens on this device only and never records.</li><li>Check your school\'s data protection rules (in Singapore, the PDPA) before adding student details.</li></ul></div>
