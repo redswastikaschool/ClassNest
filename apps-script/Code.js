@@ -177,7 +177,7 @@ function apiSaveFile(name, b64, mime) {
 }
 /* ---------- shared-class merge rules (identical in Code.js and the app) ---------- */
 var SH_SKIP = { id: 1, shared: 1, log: 1, clog: 1, att: 1, ckSel: 1, classView: 1, panel: 1, draw: 1, wPicked: 1, sample: 1 };
-var SH_LOGMAX = 6000;
+var SH_LOGMAX = 50000;
 function shKey(e) { return [e.t, e.sid || '', e.cid || '', e.pts, e.memo || ''].join('|'); }
 function shSame(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
 /* what changed in `cur` since `base` */
