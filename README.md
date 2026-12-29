@@ -2,12 +2,14 @@
 
 Class points, seating plans, attendance, homework, checklists, notes and classroom tools for teachers.
 
+**Teachers open `https://redswastikaschool.github.io/ClassNest/`**, which forwards them to the school's Apps Script web app. To change where it forwards, edit the link in `index.html` (it appears three times).
+
 ClassNest runs two ways from this repository:
 
 | | Address | Sign-in | Where data is kept |
 |---|---|---|---|
 | **School version** (recommended) | Google Apps Script web app | School Google account | The school's ClassNest Drive folder, one private folder per teacher |
-| **Offline version** | `https://redswastikaschool.github.io/ClassNest/` | None | Only in the browser on that device |
+| **Offline version** | `https://redswastikaschool.github.io/ClassNest/app.html` | None | Only in the browser on that device |
 
 Every push to `main` updates both automatically.
 
@@ -41,20 +43,20 @@ Nothing needs installing. Use a school Google account that will stay with the sc
 
 ### Optional: keep the app inside Apps Script instead of loading it from GitHub
 1. In the Apps Script editor, click **+** next to *Files* → **HTML**, and name it `index` (Apps Script adds `.html`).
-2. Delete what's in it and paste in the whole of `index.html` from this repository. Click **Save**.
+2. Delete what's in it and paste in the whole of `app.html` from this repository. Click **Save**.
 3. **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.**
 
 From then on ClassNest is served from that file and doesn't contact GitHub, so the repository could be made private.
-Updates are no longer automatic: paste the new `index.html` into the `index` file and deploy a new version each time.
+Updates are no longer automatic: paste the new `app.html` into the `index` file and deploy a new version each time.
 To go back to automatic updates from GitHub, delete the `index` file and deploy a new version.
 
 ### How updates work (when there's no index file in the project)
-The Apps Script project loads ClassNest from this repository's `index.html`.
+The Apps Script project loads ClassNest from this repository's `app.html`.
 - **Every change pushed to `main` goes live by itself within about 10 minutes.** No redeploying.
 - To see a change straight away, open the web app address with `?refresh=1` added to the end.
 - If GitHub can't be reached, teachers get the last good copy, which is kept in the ClassNest data folder.
 - Only `apps-script/Code.js` and `appsscript.json` need pasting again, and only if they change, which is rare. After pasting, choose **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The address stays the same.
-- This repository must stay **public**, so the script can read `index.html`. Student data is never in the repository: it's only in the school's Drive.
+- This repository must stay **public**, so the script can read `app.html`. Student data is never in the repository: it's only in the school's Drive.
 
 ### Good to know
 - **Who controls the app:** anyone who can push to this repository changes what teachers run, so keep push access to trusted staff.

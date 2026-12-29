@@ -13,7 +13,7 @@ const EXPORTS_NAME = 'Backups and exports';
    2. Otherwise it's loaded from GitHub, so every push to the repository goes live by itself. That copy is
       cached for 10 minutes, and the last good copy is kept in Drive in case GitHub can't be reached.
       Open the web app address with ?refresh=1 at the end to load a new version straight away. */
-const APP_URL = 'https://raw.githubusercontent.com/redswastikaschool/ClassNest/main/index.html';
+const APP_URL = 'https://raw.githubusercontent.com/redswastikaschool/ClassNest/main/app.html';
 const CACHE_SECONDS = 600, PART = 80000;
 
 function doGet(e) {
