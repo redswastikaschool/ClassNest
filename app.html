@@ -2734,10 +2734,19 @@ function rosterTable(rows){rows=rows.filter(r=>r.some(x=>String(x).trim()));if(!
  return rows.slice(start).map(r=>{let name=col.name.map(i=>String(r[i]||'').trim()).filter(Boolean).join(' ').replace(/\s+/g,' ');let no=col.no>=0?String(r[col.no]||'').trim().replace(/\.0$/,''):'',g=col.g>=0?GEN(r[col.g]):'',cls=col.cls>=0?String(r[col.cls]||'').trim():'';
   if(!g){const m=name.match(/^(.*?)[\s,(-]+(b|g)\)?$/i);if(m){g=m[2].toUpperCase();name=m[1].trim()}}if(!no){const q=splitNo(name);if(q.no){no=q.no;name=q.name}}
   return{name:name.slice(0,60),no:no.slice(0,6),g,cls:cls.slice(0,20)}}).filter(x=>x.name&&!/^(name|student|students)$/i.test(x.name))}
+function typedLine(l){let t=String(l).replace(/[,;|]+/g,' ').replace(/\s+/g,' ').trim(),no='',g='',cls='';
+ const m=t.match(/^(\d{1,3})[.):\-]?\s+(.+)$/);if(m){no=m[1];t=m[2]}
+ const G=/\s\(?(b|g|m|f|boy|girl|male|female)\)?$/i,CL=/\s\(?((?:p|pri|primary|s|sec|secondary)?\s?[1-6]\s?[-\/]?\s?[A-Za-z]{1,12})\)?$/i,N=/\s#?(\d{1,3})$/;
+ for(let k=0;k<4;k++){let x;if(!g&&(x=t.match(G))){g=GEN(x[1]);t=t.slice(0,x.index).trim()}else if(!cls&&(x=t.match(CL))){cls=x[1];t=t.slice(0,x.index).trim()}else if(!no&&(x=t.match(N))){no=x[1];t=t.slice(0,x.index).trim()}else break}
+ if(cls){const sc=splitCls('x '+cls);cls=sc.cls||(/^((p|s)\s?)?\d\s?[a-z]$/i.test(cls)?cls.replace(/\s/g,'').toUpperCase():null)||cls.replace(/\s+/g,' ').replace(/^((?:p|pri|primary|s|sec|secondary)\s?)?(\d)\s?[-\/]?\s?(\w)/i,(_,p,d,c)=>(p?p.trim().toUpperCase()[0]+d:d)+' '+c.toUpperCase())}
+ return{name:t.slice(0,60),no,g,cls:cls.slice(0,20)}}
 function rosterFromText(t){t=String(t||'').trim();if(!t)return[];const lines=t.split(/\r?\n/).filter(l=>l.trim());
- const tabbed=lines.some(l=>l.includes('\t')),commas=lines.filter(l=>(l.match(/,/g)||[]).length>=2).length;
- if(tabbed||commas>=Math.max(1,lines.length/2)||/name/i.test(lines[0])&&/[,;\t]/.test(lines[0]))return rosterTable(csvRows(t));
- return parseNames(t).map(x=>{const q=splitNo(x.name);return{name:q.name,no:q.no,g:x.g,cls:x.cls||''}})}
+ const tabbed=lines.some(l=>l.includes('\t'));
+ if(tabbed||(lines.length>1&&/name/i.test(lines[0])&&/[,;]/.test(lines[0])))return rosterTable(csvRows(t));
+ const field=p=>/^(b|g|m|f|boy|girl|male|female)$/i.test(p)||/^\d{1,3}\.?$/.test(p)||/^((p|s)\s?)?[1-6]\s?[-\/]?\s?[a-z]{1,12}$/i.test(p);
+ let items=lines;
+ if(lines.length==1){const parts=lines[0].split(/[,;]/).map(x=>x.trim()).filter(Boolean);if(parts.length>1&&!parts.slice(1).some(field))items=parts}
+ return items.map(typedLine).filter(x=>x.name)}
 async function unzipText(buf){const dv=new DataView(buf),td=new TextDecoder();let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!=0x06054b50)e--;if(e<0)throw{msg:"That file isn't a normal Excel file. Save it as .xlsx or .csv and try again."};
  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const F={};for(let i=0;i<n;i++){const nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true);F[td.decode(new Uint8Array(buf,p+46,nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};p+=46+nl+xl+cl}
  return async name=>{const f=F[name];if(!f)return null;const o=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),d=new Uint8Array(buf,o,f.cs);if(f.m==0)return td.decode(d);if(typeof DecompressionStream=='undefined')throw{msg:'This browser is too old to open Excel files. Save the file as .csv, or copy the rows and paste them.'};return await new Response(new Blob([d]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text()}}
@@ -2792,7 +2801,7 @@ function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avT
  <h3 style="font-size:18px;margin:6px 0">Add students</h3>
  <div class="addw">
   <div class="card"><b>From your class list file</b><p class="note" style="margin:2px 0 6px">Choose an Excel (.xlsx) or CSV file. Columns can be in any order: name, register no., gender, class. Extra columns are ignored.</p><label class="photo"><input type="file" id="stuFile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span>Choose file</span></label></div>
-  <div class="card"><b>Or paste</b><p class="note" style="margin:2px 0 6px">Copy the rows from Excel or Google Sheets and paste them here, or type one name per line. Add B or G after a name for gender.</p><textarea id="pasteStu" rows="5" placeholder="1&#9;Aisha Tan&#9;F&#9;4 Maple&#10;2&#9;Ben Lim&#9;M&#9;4 Maple&#10;Chen Wei, B"></textarea><button class="pri" data-act="pasteAdd" style="margin-top:6px;width:100%">Read these</button></div>
+  <div class="card"><b>Or paste</b><p class="note" style="margin:2px 0 6px">Copy the rows from Excel or Google Sheets and paste them here, or type one student per line: register no., name, gender (B or G) and class, e.g. "1 Aisha Tan G 4 RP". Only the name is needed.</p><textarea id="pasteStu" rows="5" placeholder="1 Aisha Tan G 4 RP&#10;2 Ben Lim B 4 RP&#10;Chen Wei"></textarea><button class="pri" data-act="pasteAdd" style="margin-top:6px;width:100%">Read these</button></div>
   <div id="impPrev" aria-live="polite" style="grid-column:1/-1"></div>
  </div>
  <h3 style="font-size:18px;margin:14px 0 6px">Students <span class="note" id="stuCount">${c.students.length}</span></h3>
