@@ -292,7 +292,7 @@ textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:
 .sli{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:6px;align-items:center}
 .sli svg{width:40px;height:40px}.sli .seg button{min-height:36px;padding:0 10px}
 .sli .seg button[data-g=B][aria-pressed=true]{background:#2b7de9;color:#fff}.sli .seg button[data-g=G][aria-pressed=true]{background:#d6457a;color:#fff}
-@media(max-width:480px){.sli{grid-template-columns:auto minmax(0,1fr) auto}.sli .seg{grid-column:2/-1;justify-self:start}}
+@media(max-width:480px){.sli{display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line,#e6eef3)}.sli>[data-reav]{order:0;flex:none}.sli>input:not(.sno):not(.scls){order:0;flex:1 1 calc(100% - 110px);min-width:0}.sli>[data-delstu]{order:1;flex:none}.sli .sno{order:2;width:64px;margin-left:52px}.sli input.scls{order:2;flex:1 1 0;min-width:0;width:auto;max-width:none}.sli .seg{order:3;margin-left:52px;flex:none}.sli .seg button{padding:0 12px;white-space:nowrap}}
 .tab{border-collapse:separate;border-spacing:0;width:100%;background:var(--panel);border-radius:14px;overflow:hidden;font-size:15px}
 .tab th,.tab td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 .tab thead th{background:var(--board);color:#fff;font-weight:800;white-space:nowrap}
@@ -1651,7 +1651,13 @@ function shOps(cur, base) {
   var ca = cur.att || {}, ba = base.att || {}, days = {};
   Object.keys(ca).concat(Object.keys(ba)).forEach(function (d) { days[d] = 1; });
   Object.keys(days).forEach(function (d) { if (!shSame(ca[d], ba[d])) { ops.att[d] = ca[d] === undefined ? null : ca[d]; n++; } });
-  var keys = {}; Object.keys(cur).concat(Object.keys(base)).forEach(function (k) { if (!SH_SKIP[k]) keys[k] = 1; });
+  /* students merge one by one, so two teachers editing different students both keep their changes */
+  var cm = {}, bm = {}; (cur.students || []).forEach(function (s) { cm[s.id] = s; }); (base.students || []).forEach(function (s) { bm[s.id] = s; });
+  ops.stuUp = (cur.students || []).filter(function (s) { return !shSame(s, bm[s.id]); });
+  ops.stuDel = (base.students || []).filter(function (s) { return !cm[s.id]; }).map(function (s) { return s.id; });
+  ops.stuOrder = (cur.students || []).map(function (s) { return s.id; });
+  n += ops.stuUp.length + ops.stuDel.length;
+  var keys = {}; Object.keys(cur).concat(Object.keys(base)).forEach(function (k) { if (!SH_SKIP[k] && k != 'students') keys[k] = 1; });
   Object.keys(keys).forEach(function (k) { if (!shSame(cur[k], base[k])) { ops.fields[k] = cur[k] === undefined ? null : cur[k]; n++; } });
   return n ? ops : null;
 }
@@ -1667,6 +1673,15 @@ function shApply(data, ops, by) {
     if (list.length > SH_LOGMAX) list = list.slice(-SH_LOGMAX);
     data[f] = list;
   });
+  if ((ops.stuUp && ops.stuUp.length) || (ops.stuDel && ops.stuDel.length)) {
+    var sdel = {}; (ops.stuDel || []).forEach(function (id) { sdel[id] = 1; });
+    var sl = (data.students || []).filter(function (s) { return !sdel[s.id]; }), at = {};
+    sl.forEach(function (s, i) { at[s.id] = i; });
+    (ops.stuUp || []).forEach(function (s) { if (at[s.id] !== undefined) sl[at[s.id]] = s; else { at[s.id] = sl.length; sl.push(s); } });
+    var pos = {}; (ops.stuOrder || []).forEach(function (id, i) { pos[id] = i; });
+    if (ops.stuOrder) sl.sort(function (a, b) { var x = pos[a.id], y = pos[b.id]; return (x === undefined ? 1e9 : x) - (y === undefined ? 1e9 : y); });
+    data.students = sl;
+  }
   data.att = data.att || {};
   Object.keys(ops.att || {}).forEach(function (d) { if (ops.att[d] === null) delete data.att[d]; else data.att[d] = ops.att[d]; });
   Object.keys(ops.fields || {}).forEach(function (k) { if (SH_SKIP[k]) return; if (ops.fields[k] === null) delete data[k]; else data[k] = ops.fields[k]; });

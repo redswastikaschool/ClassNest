@@ -22,7 +22,7 @@ A teacher can only ever reach their own folder: the folder is chosen from the si
 ### Sharing a class between teachers
 Co-teachers can work on the same class, and everyone's points add up.
 - **To share:** open the class, then **Settings → Class → Share this class**, enter a colleague's school email, and press **Share**. The class appears in their class list with 👥 in front of its name.
-- **What's shared:** students, points, class points and golden eggs, attendance, homework, checklists, seating and cards. Notes stay personal.
+- **What's shared:** students with their gender, register number and class, points, class points and golden eggs, attendance, homework, checklists, seating and cards. Notes stay personal. Two teachers can edit different students at the same time and both changes are kept.
 - **Points add up:** awards are saved one by one, so if two teachers give points at the same moment, both count. An undo or deleted award stays deleted for everyone.
 - **Updates appear within about 20 seconds,** and straight away for the teacher who made the change. Each award remembers which teacher gave it (shown in the student's history).
 - **Who can do what:** any teacher in the class can add another teacher from the school. Only the teacher who shared it can remove someone or stop sharing. Others can leave it.

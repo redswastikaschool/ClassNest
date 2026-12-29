@@ -202,7 +202,13 @@ function shOps(cur, base) {
   var ca = cur.att || {}, ba = base.att || {}, days = {};
   Object.keys(ca).concat(Object.keys(ba)).forEach(function (d) { days[d] = 1; });
   Object.keys(days).forEach(function (d) { if (!shSame(ca[d], ba[d])) { ops.att[d] = ca[d] === undefined ? null : ca[d]; n++; } });
-  var keys = {}; Object.keys(cur).concat(Object.keys(base)).forEach(function (k) { if (!SH_SKIP[k]) keys[k] = 1; });
+  /* students merge one by one, so two teachers editing different students both keep their changes */
+  var cm = {}, bm = {}; (cur.students || []).forEach(function (s) { cm[s.id] = s; }); (base.students || []).forEach(function (s) { bm[s.id] = s; });
+  ops.stuUp = (cur.students || []).filter(function (s) { return !shSame(s, bm[s.id]); });
+  ops.stuDel = (base.students || []).filter(function (s) { return !cm[s.id]; }).map(function (s) { return s.id; });
+  ops.stuOrder = (cur.students || []).map(function (s) { return s.id; });
+  n += ops.stuUp.length + ops.stuDel.length;
+  var keys = {}; Object.keys(cur).concat(Object.keys(base)).forEach(function (k) { if (!SH_SKIP[k] && k != 'students') keys[k] = 1; });
   Object.keys(keys).forEach(function (k) { if (!shSame(cur[k], base[k])) { ops.fields[k] = cur[k] === undefined ? null : cur[k]; n++; } });
   return n ? ops : null;
 }
@@ -218,6 +224,15 @@ function shApply(data, ops, by) {
     if (list.length > SH_LOGMAX) list = list.slice(-SH_LOGMAX);
     data[f] = list;
   });
+  if ((ops.stuUp && ops.stuUp.length) || (ops.stuDel && ops.stuDel.length)) {
+    var sdel = {}; (ops.stuDel || []).forEach(function (id) { sdel[id] = 1; });
+    var sl = (data.students || []).filter(function (s) { return !sdel[s.id]; }), at = {};
+    sl.forEach(function (s, i) { at[s.id] = i; });
+    (ops.stuUp || []).forEach(function (s) { if (at[s.id] !== undefined) sl[at[s.id]] = s; else { at[s.id] = sl.length; sl.push(s); } });
+    var pos = {}; (ops.stuOrder || []).forEach(function (id, i) { pos[id] = i; });
+    if (ops.stuOrder) sl.sort(function (a, b) { var x = pos[a.id], y = pos[b.id]; return (x === undefined ? 1e9 : x) - (y === undefined ? 1e9 : y); });
+    data.students = sl;
+  }
   data.att = data.att || {};
   Object.keys(ops.att || {}).forEach(function (d) { if (ops.att[d] === null) delete data.att[d]; else data.att[d] = ops.att[d]; });
   Object.keys(ops.fields || {}).forEach(function (k) { if (SH_SKIP[k]) return; if (ops.fields[k] === null) delete data[k]; else data[k] = ops.fields[k]; });
