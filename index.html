@@ -35,6 +35,7 @@
    upload:async blob=>{const id='b'+rid(),n=Math.max(1,Math.ceil(blob.size/PART));for(let i=0;i<n;i++)await call('apiSet','blob_'+id+'_'+i,await toB64(blob.slice(i*PART,(i+1)*PART)));await call('apiSet','blob_'+id,JSON.stringify({n,size:blob.size,type:blob.type||'application/pdf'}));return{id,url:''}},
    get:async id=>{const m=await call('apiGet','blob_'+id);if(!m)return null;const {n,size}=JSON.parse(m),out=new Uint8Array(size);let o=0;for(let i=0;i<n;i++){const b=await call('apiGet','blob_'+id+'_'+i);if(!b)return null;const u=fromB64(b);out.set(u,o);o+=u.length}return out},
    delete:async id=>{const m=await call('apiGet','blob_'+id);const n=m?JSON.parse(m).n:0;for(let i=0;i<n;i++)await call('apiDel','blob_'+id+'_'+i);await call('apiDel','blob_'+id)}}},
+  classShare:async()=>{const w=await whoP;return{me:w.email,list:()=>call('apiShareList'),create:(d,em)=>call('apiShareCreate',d,em),add:(id,e)=>call('apiShareAdd',id,e),remove:(id,e)=>call('apiShareRemove',id,e),stop:id=>call('apiShareStop',id),sync:(id,rev,ops)=>call('apiShareSync',id,rev,ops)}},
   downloads:async()=>{await whoP;return{save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const r=await call('apiSaveFile',filename,await toB64(blob),blob.type||'application/octet-stream');
    toast(`Saved <b>${String(r.name).replace(/[&<>"']/g,'')}</b> to Google Drive. <a href="${r.folderUrl}" target="_blank" rel="noopener" style="color:#a5f3fc">Open folder</a>`);return true}}}};
  window.claude={use:n=>api[n]?api[n]():Promise.resolve(null)};
@@ -1455,6 +1456,9 @@ body[data-tab=tools] #abBar,body[data-tab=nt] #abBar:empty{display:none}
 #syncDot[data-st=off],#syncDot[data-st=err]{background:#fef3c7;color:#92400e;border-color:#f59e0b}
 #abBar{border-color:var(--yel)}
 #tabs .ts{display:none}@media(max-width:600px){#tabs .tl{display:none}#tabs .ts{display:inline}}
+.shcard{background:light-dark(#eef6ff,#16233a);border-color:light-dark(#bfdbfe,#1e3a5f)}
+.shlist{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}.shlist li{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--panel);border-radius:10px;padding:4px 4px 4px 10px;font-size:14px;font-weight:700;min-height:40px}
+.shlist small{font-weight:700;color:var(--mute);margin-left:4px}.shlist button{min-height:34px;font-size:13px}
 /* ===== ClassNest 2: polish layer ===== */
 </style>
 </head>
@@ -1537,6 +1541,99 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
 function migrate(){S.classes.forEach(c=>{if(c.sample&&c.eggGoal==20)c.eggGoal=10;c.panel=c.panel||'goal';c.avType=['anime','hood','hero'].includes(c.avType)&&(c.avType!='hero'||typeof HEROI!='undefined')?c.avType:'animal';c.checks=(c.checks||[]).map(k=>k.st?k:{id:uid(),name:k.name,due:'',st:Object.fromEntries(Object.entries(k.done||{}).filter(([,v])=>v).map(([id])=>[id,'S']))});if(c.sample)c.students.forEach(s=>{if(s.g==null)s.g=SAMPLE_G[s.name]||''});c.students.forEach(s=>{if(s.g==null)s.g=''});if(!c.rw)c.rw={tiers:JSON.parse(JSON.stringify(DEFAULT_TIERS)),spins:[]}});S.period=S.period||'week';if((S.v||1)<2){S.classes.forEach(c=>{c.avType='animal'});S.v=2}}migrate();
 let tab='class',sel=new Set(),multi=false,db=null,docRef=null,saveT=null;
 const C=()=>S.classes[S.cur]||S.classes[0];
+/* ---------- shared-class merge rules (identical in Code.js and the app) ---------- */
+var SH_SKIP = { id: 1, shared: 1, log: 1, clog: 1, att: 1, ckSel: 1, classView: 1, panel: 1, draw: 1, wPicked: 1, sample: 1 };
+var SH_LOGMAX = 6000;
+function shKey(e) { return [e.t, e.sid || '', e.cid || '', e.pts, e.memo || ''].join('|'); }
+function shSame(a, b) { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); }
+/* what changed in `cur` since `base` */
+function shOps(cur, base) {
+  var ops = { fields: {}, att: {} }, n = 0;
+  ['log', 'clog'].forEach(function (f) {
+    var A = {}, B = {}; (cur[f] || []).forEach(function (e) { A[shKey(e)] = e; }); (base[f] || []).forEach(function (e) { B[shKey(e)] = e; });
+    ops[f + 'Add'] = Object.keys(A).filter(function (k) { return !B[k]; }).map(function (k) { return A[k]; });
+    ops[f + 'Del'] = Object.keys(B).filter(function (k) { return !A[k]; });
+    n += ops[f + 'Add'].length + ops[f + 'Del'].length;
+  });
+  var ca = cur.att || {}, ba = base.att || {}, days = {};
+  Object.keys(ca).concat(Object.keys(ba)).forEach(function (d) { days[d] = 1; });
+  Object.keys(days).forEach(function (d) { if (!shSame(ca[d], ba[d])) { ops.att[d] = ca[d] === undefined ? null : ca[d]; n++; } });
+  var keys = {}; Object.keys(cur).concat(Object.keys(base)).forEach(function (k) { if (!SH_SKIP[k]) keys[k] = 1; });
+  Object.keys(keys).forEach(function (k) { if (!shSame(cur[k], base[k])) { ops.fields[k] = cur[k] === undefined ? null : cur[k]; n++; } });
+  return n ? ops : null;
+}
+/* apply changes to `data`; `by` stamps who added each new award */
+function shApply(data, ops, by) {
+  if (!ops) return data;
+  ['log', 'clog'].forEach(function (f) {
+    var del = {}; (ops[f + 'Del'] || []).forEach(function (k) { del[k] = 1; });
+    var list = (data[f] || []).filter(function (e) { return !del[shKey(e)]; }), have = {};
+    list.forEach(function (e) { have[shKey(e)] = 1; });
+    (ops[f + 'Add'] || []).forEach(function (e) { var k = shKey(e); if (!have[k]) { if (by && !e.by) e.by = by; list.push(e); have[k] = 1; } });
+    list.sort(function (a, b) { return a.t - b.t; });
+    if (list.length > SH_LOGMAX) list = list.slice(-SH_LOGMAX);
+    data[f] = list;
+  });
+  data.att = data.att || {};
+  Object.keys(ops.att || {}).forEach(function (d) { if (ops.att[d] === null) delete data.att[d]; else data.att[d] = ops.att[d]; });
+  Object.keys(ops.fields || {}).forEach(function (k) { if (SH_SKIP[k]) return; if (ops.fields[k] === null) delete data[k]; else data[k] = ops.fields[k]; });
+  return data;
+}
+
+/* ===== shared classes: teachers share a class and everyone's points add up ===== */
+let SH=null,shTimer=null,shBusy=false,shApplying=false,shBase={};
+try{shBase=JSON.parse(localStorage.getItem('cn-shbase')||'{}')}catch(e){}
+const shSaveBase=()=>{try{localStorage.setItem('cn-shbase',JSON.stringify(shBase))}catch(e){}};
+const shStrip=c=>{const d=JSON.parse(JSON.stringify(c));delete d.id;delete d.shared;return d};
+const SH_LOCAL={ckSel:1,classView:1,panel:1,draw:1,wPicked:1,sample:1};
+function shReplace(c,data){for(const k of Object.keys(c))if(k!='id'&&k!='shared'&&!SH_LOCAL[k]&&!(k in data))delete c[k];
+ for(const k of Object.keys(data))if(k!='id'&&k!='shared'&&!SH_LOCAL[k])c[k]=data[k]}
+function shQueue(){if(!SH||shApplying)return;clearTimeout(shTimer);shTimer=setTimeout(shSyncAll,1500)}
+async function shSyncOne(c){const id=c.shared.id,b=shBase[id],snap=JSON.stringify(shStrip(c));
+ const ops=b?shOps(JSON.parse(snap),JSON.parse(b.data)):null;
+ const r=await SH.sync(id,b?b.rev:-1,ops);
+ if(r.gone)return 'gone';
+ c.shared.owner=r.owner;c.shared.members=r.members;
+ if(!r.data){if(b)b.rev=r.rev;return 'same'}
+ const late=shOps(shStrip(c),JSON.parse(snap));          // edits made while this request was on its way
+ const merged=late?shApply(JSON.parse(JSON.stringify(r.data)),late,null):JSON.parse(JSON.stringify(r.data));
+ shReplace(c,merged);shBase[id]={rev:r.rev,data:JSON.stringify(r.data)};
+ return late?'again':'changed'}
+async function shSyncAll(){if(!SH||shBusy)return;shBusy=true;let changed=false,again=false;const gone=[];
+ try{for(const c of S.classes.filter(x=>x.shared)){syncN++;syncUI();try{const r=await shSyncOne(c);if(r=='gone')gone.push(c);if(r=='changed'||r=='again')changed=true;if(r=='again')again=true}catch(e){syncErr=true}finally{syncN--;syncUI()}}
+  if(gone.length){const cur=C();S.classes=S.classes.filter(x=>!gone.includes(x));gone.forEach(g=>delete shBase[g.shared.id]);if(!S.classes.length)S.classes.push(newClass('My class',[]));S.cur=Math.max(0,S.classes.indexOf(cur));changed=true;
+   alert2(`${gone.map(g=>g.name).join(', ')} ${gone.length>1?'are':'is'} no longer shared with you.`,'Shared class')}
+  shSaveBase();if(changed){shApplying=true;save();shApplying=false;if($('#sheet').classList.contains('on'))renderEgg();else render()}}
+ finally{shBusy=false}if(again)shQueue()}
+async function shLoadList(){if(!SH)return;let L;try{L=await SH.list()}catch(e){return}
+ const have=new Set(S.classes.filter(c=>c.shared).map(c=>c.shared.id));let added=0;
+ for(const m of L){if(have.has(m.id))continue;try{const r=await SH.sync(m.id,-1,null);if(r.gone||!r.data)continue;
+  S.classes.push({...JSON.parse(JSON.stringify(r.data)),id:uid(),shared:{id:m.id,owner:r.owner,members:r.members}});shBase[m.id]={rev:r.rev,data:JSON.stringify(r.data)};added++}catch(e){}}
+ if(added){migrate();shSaveBase();shApplying=true;save();shApplying=false;render()}}
+async function shInit(){try{SH=await claude.use('classShare')}catch(e){SH=null}if(!SH)return;
+ await shLoadList();await shSyncAll();
+ setInterval(()=>{if(document.visibilityState=='visible')shSyncAll()},20000);setInterval(()=>{if(document.visibilityState=='visible')shLoadList()},120000);
+ document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='visible'){shSyncAll();shLoadList()}})}
+const shErr=e=>{const m=String(e&&e.message||e);const dom=SH?SH.me.split('@')[1]:'';
+ return /BAD_EMAIL/.test(m)?'Check the email address.':/OTHER_DOMAIN/.test(m)?`Only teachers with a school account (@${dom}) can be added.`:/NOT_OWNER/.test(m)?'Only the teacher who shared this class can do that.':/OWNER/.test(m)?'The teacher who shared the class can\u2019t be removed.':'Couldn\u2019t update sharing. Check the internet connection and try again.'};
+function shCard(c){if(!SH)return '';const me=SH.me,dom=me.split('@')[1];
+ if(!c.shared)return `<div class="privacy shcard"><h4>Share this class</h4><p class="note" style="margin:0 0 8px">Let other teachers at your school open this class and give points. Everyone\u2019s points add up, and changes appear for everyone within about 20 seconds.</p>
+  <div class="row" style="margin:0"><input id="shEmail" type="email" autocomplete="off" placeholder="colleague@${esc(dom)}" aria-label="Teacher's school email" style="flex:1 1 220px"><button class="pri" data-act="shStart">Share</button></div><p class="note" id="shMsg" aria-live="polite" style="margin:6px 0 0"></p></div>`;
+ const own=c.shared.owner===me;
+ return `<div class="privacy shcard"><h4>Shared class</h4><p class="note" style="margin:0 0 6px">These teachers can open this class and give points. Everyone\u2019s points add up.</p>
+  <ul class="shlist">${c.shared.members.map(e=>`<li><span>${esc(e)}${e===c.shared.owner?' <small>owner</small>':''}${e===me?' <small>you</small>':''}</span>${own&&e!==me?`<button class="ghost" data-act="shRemove" data-e="${esc(e)}" aria-label="Remove ${esc(e)}">Remove</button>`:''}</li>`).join('')}</ul>
+  <div class="row" style="margin:8px 0 0"><input id="shEmail" type="email" autocomplete="off" placeholder="Add a teacher: colleague@${esc(dom)}" aria-label="Teacher's school email" style="flex:1 1 220px"><button data-act="shAdd">Add</button></div>
+  <div class="row" style="margin:8px 0 0">${own?'<button class="ghost" data-act="shStop" style="color:var(--tom)">Stop sharing</button>':'<button class="ghost" data-act="shLeave" style="color:var(--tom)">Leave this class</button>'}</div><p class="note" id="shMsg" aria-live="polite" style="margin:6px 0 0"></p></div>`}
+async function shAction(act,b){const c=C(),m=$('#shMsg'),say=t=>{m&&(m.textContent=t)},emails=(($('#shEmail')||{}).value||'').split(/[\s,;]+/).filter(Boolean);
+ try{
+  if(act=='shStart'){if(!emails.length)return say('Enter a colleague\u2019s school email.');say('Sharing\u2026');const r=await SH.create(shStrip(c),emails);c.shared={id:r.id,owner:r.owner,members:r.members};shBase[r.id]={rev:r.rev,data:JSON.stringify(r.data)};shReplace(c,JSON.parse(JSON.stringify(r.data)))}
+  if(act=='shAdd'){if(!emails.length)return say('Enter a colleague\u2019s school email.');say('Adding\u2026');let r;for(const e of emails)r=await SH.add(c.shared.id,e);c.shared.members=r.members}
+  if(act=='shRemove'){const e=b.dataset.e;if(!(await new Promise(res=>confirmSheet(`Remove ${esc(e)} from ${esc(c.name)}? They won\u2019t be able to open it any more.`,()=>res(true)))))return;const r=await SH.remove(c.shared.id,e);c.shared.members=r.members}
+  if(act=='shStop'){if(!(await new Promise(res=>confirmSheet(`Stop sharing ${esc(c.name)}? The other teachers lose access. You keep the class.`,()=>res(true)))))return;await SH.stop(c.shared.id);delete shBase[c.shared.id];delete c.shared}
+  if(act=='shLeave'){if(!(await new Promise(res=>confirmSheet(`Leave ${esc(c.name)}? It disappears from your list. The other teachers keep it.`,()=>res(true)))))return;await SH.remove(c.shared.id,SH.me);delete shBase[c.shared.id];S.classes.splice(S.cur,1);if(!S.classes.length)S.classes.push(newClass('My class',[]));S.cur=0;shSaveBase();shApplying=true;save();shApplying=false;closeSheet();render();return}
+  shSaveBase();shApplying=true;save();shApplying=false;renderClassSel();settingsSheet('class')}
+ catch(e){say(shErr(e))}}
+
 let cloudDb=null,cloudBase='';
 /* large records are split into parts so no single database record passes its size limit */
 const CHUNK=300000;
@@ -1551,7 +1648,8 @@ function syncUI(){const el=document.getElementById('syncDot');if(!el)return;if(!
 function track(pr){syncN++;syncUI();return Promise.resolve(pr).then(()=>{syncErr=false},()=>{syncErr=true;clearTimeout(syncT);syncT=setTimeout(()=>{syncErr=false;save()},20000)}).finally(()=>{syncN--;syncUI()})}
 addEventListener('online',syncUI);addEventListener('offline',syncUI);
 function save(){try{localStorage.setItem('classnest',JSON.stringify(S))}catch(e){}
- if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{track(cloudPut(cloudDb,cloudBase+'state',JSON.stringify(S)))},900)}}
+ if(docRef){clearTimeout(saveT);saveT=setTimeout(()=>{track(cloudPut(cloudDb,cloudBase+'state',JSON.stringify(S)))},900)}
+ shQueue()}
 
 /* critter avatars */
 const COLS=['#ff8a5b','#5bc0eb','#9bc53d','#c38dff','#ff6f91','#ffc93c','#2ec4b6','#f7a072','#7d8cff','#e86a92'];
@@ -1767,7 +1865,7 @@ function seatTab(c,p){const S2=seatsOf(c),cols=S2.cols,rows=Math.ceil(S2.tables/
 const isToday=t=>{const d=new Date(t),n=new Date();return d.toDateString()==n.toDateString()};
 function renderEgg(){const c=C(),w=classPts(c),g=c.eggGoal||10,eggs=Math.floor(w/g),r=w%g;
  $('#eggBar').style.width=(r/g*100)+'%';$('#eggTxt').textContent=innerWidth<700?`${eggs} egg${eggs==1?'':'s'} · ${r}/${g}`:`${eggs} golden egg${eggs==1?'':'s'} · ${r}/${g} class points`;const pd=pendingSpins(c),sp=$('#eggSpin');sp.hidden=!pd;sp.textContent=innerWidth<700?'Spin':pd>1?`Spin reward (${pd})`:'Spin reward'}
-function renderClassSel(){$('#clsSel').innerHTML=S.classes.map((c,i)=>`<option value="${i}" ${i==S.cur?'selected':''}>${esc(c.name)}</option>`).join('')+'<option value="new">+ Add class</option>'}
+function renderClassSel(){$('#clsSel').innerHTML=S.classes.map((c,i)=>`<option value="${i}" ${i==S.cur?'selected':''}>${c.shared?'👥 ':''}${esc(c.name)}</option>`).join('')+'<option value="new">+ Add class</option>'}
 
 const ICONS={nt:'<path d="M6 3h10l3 3v15H6zM6 3v18M9 8h6M9 12h6M9 16h4"/>',hw:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7M8 11h5"/>',ck:'<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/>',seats:'<path d="M3 3h18v5H3zM5 12h6v4H5zM13 12h6v4h-6zM7 16v4M17 16v4"/>',class:'<path d="M4 20v-2a5 5 0 015-5h6a5 5 0 015 5v2M12 10a4 4 0 100-8 4 4 0 000 8z"/>',att:'<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 15l2 2 5-5"/>',tools:'<path d="M12 7v5l3 3M12 21a9 9 0 100-18 9 9 0 000 18z"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
 function renderTabs(){$('#tabs').innerHTML=[['class','Class','Class'],['att','Attendance','Attend'],['seats','Seats','Seats'],['hw','Homework','HW'],['ck','Checklist','Checks'],['nt','Notes','Notes'],['tools','Tools','Tools'],['rep','Reports','Report']].map(([k,n,sh])=>`<button data-tab="${k}" aria-current="${tab==k}" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span class="tl">${n}</span><span class="ts" aria-hidden="true">${sh}</span></button>`).join('')+`<button class="tabtg" data-act="tabTg" aria-label="Hide tabs" title="Hide tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;document.body.classList.toggle('tabhide',!!S.tabHide);if(!$('#tabShow'))document.body.insertAdjacentHTML('beforeend','<button id="tabShow" data-act="tabTg" aria-label="Show tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Tabs</span></button>')}
@@ -2459,7 +2557,7 @@ function giveClass(id){const c=C(),k=(c.ccards||CCARDS).find(x=>x.id==id);if(!k)
 function openHist(sid){histSid=sid;const c=C(),s=c.students.find(x=>x.id==sid);if(!s)return;const L=c.log.filter(l=>l.sid==sid).slice(-60).reverse(),x=wn(c,sid);
  openSheet(`<div class="row" style="margin:0">${av(s.av,0,s.g).replace('<svg','<svg width="56" height="56"')}<h2 style="font-size:26px">${esc(s.name)}</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="stats"><span>${x.w} Wow</span><span>${x.n} No-no</span><span>Points ${x.w} − ${x.n} = ${x.w-x.n}</span></div>
- <div class="hist">${L.length?L.map(l=>`<div><span style="flex:1">${l.memo?'<b>Memo</b>':esc(l.name)} <span class="note">${dt(l.t)}</span>${l.memo?`<span class="memo">${esc(l.memo)}</span>`:''}</span>${l.memo?`<button class="x ghost" data-editlog="${l.t}">Edit</button>`:`<b class="num" style="color:${l.pts>0?'var(--ok)':'var(--tom)'}">${l.pts>0?'+':''}${l.pts}</b>`}<button class="x ghost" data-dellog="${l.t}" aria-label="Delete record" style="color:var(--tom)">Delete</button></div>`).join(''):'<p class="note">No records yet.</p>'}</div>`)}
+ <div class="hist">${L.length?L.map(l=>`<div><span style="flex:1">${l.memo?'<b>Memo</b>':esc(l.name)} <span class="note">${dt(l.t)}${l.by?' · '+esc(String(l.by).split('@')[0]):''}</span>${l.memo?`<span class="memo">${esc(l.memo)}</span>`:''}</span>${l.memo?`<button class="x ghost" data-editlog="${l.t}">Edit</button>`:`<b class="num" style="color:${l.pts>0?'var(--ok)':'var(--tom)'}">${l.pts>0?'+':''}${l.pts}</b>`}<button class="x ghost" data-dellog="${l.t}" aria-label="Delete record" style="color:var(--tom)">Delete</button></div>`).join(''):'<p class="note">No records yet.</p>'}</div>`)}
 function pickSheet(){const c=C(),a=c.att[today()]||{};openSheet(`<div class="row" style="margin:0"><h2 style="font-size:26px">Award students</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="row"><button data-act="pickAll">Everyone present</button><button data-act="pickNone">Clear</button></div>
  <div class="pick">${c.students.map(s=>`<button class="stu ${pickSet.has(s.id)?'sel':''} ${a[s.id]=='A'?'abs':''}" data-pick="${s.id}" aria-pressed="${pickSet.has(s.id)}">${av(s.av,0,s.g)}<b>${esc(s.name)}</b></button>`).join('')}</div>
@@ -2499,7 +2597,7 @@ function parseNames(txt){txt=txt.trim();if(!txt)return[];return (txt.includes('\
 let setTab='class';
 function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avType||'animal';const c=C();openSheet(`<div class="row" style="margin:0"><h2 style="font-size:26px">Settings · ${esc(c.name)}</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="stabs seg" role="tablist" aria-label="Settings sections">${[['class','Class'],['stu','Students'],['cards','Student cards'],['egg','Class points & eggs'],['data','Backup and privacy']].map(([k,n])=>`<button role="tab" data-stab="${k}" aria-pressed="${setTab==k}">${n}</button>`).join('')}</div>
- <section class="stp" data-p="class" ${setTab=='class'?'':'hidden'}>
+ <section class="stp" data-p="class" ${setTab=='class'?'':'hidden'}>${shCard(c)}
  <label class="f">Class name<input id="sName" value="${esc(c.name)}"></label>
  <label class="f">Level<select id="sGrade"><option value="">Choose a level</option>${[...[1,2,3,4,5,6].map(n=>'Primary '+n),...[1,2,3,4,5].map(n=>'Secondary '+n)].map(g=>`<option ${c.grade==g?'selected':''}>${g}</option>`).join('')}${c.grade&&!/^(Primary [1-6]|Secondary [1-5])$/.test(c.grade)?`<option selected value="${esc(c.grade)}">${esc(c.grade)}</option>`:''}</select></label>
  <div class="f" style="display:grid;gap:6px;font-weight:700;margin-bottom:12px">Subjects you teach this class<span class="note" style="font-weight:600;margin-top:-4px">Tap to choose. Only these show when you add homework or checklists.</span>
@@ -2859,6 +2957,7 @@ document.addEventListener('toggle',e=>{if(e.target.id=='layBox'){layOpen=e.targe
 document.addEventListener('change',e=>{if(e.target.id=='bBg'){bd().bg=e.target.value;bSave();render()}if(e.target.id=='bkFile'&&e.target.files[0]){bkLoad(e.target.files[0]);e.target.value=''}if(e.target.id=='cGoalBar'){C().goalBar=e.target.checked;save();render()}if(e.target.id=='cFame'){C().fame=e.target.checked;save();render()}if(e.target.id=='cRowBar'){C().rowBar=e.target.checked;save();render()}if(e.target.id=='sTallTag'){C().tallTag=e.target.checked;save();render()}if(e.target.id=='sTall'){const c=C();c.tallBack=e.target.checked;if(c.tallBack)tallBack(c);save();render()}if(e.target.id=='bFinger'){S.bFinger=e.target.checked;save();render()}if(e.target.id=='tMin'||e.target.id=='tSec'){const m=Math.max(0,Math.min(180,parseInt($('#tMin').value)||0)),s=Math.max(0,Math.min(59,parseInt($('#tSec').value)||0)),tot=m*60+s;$('#tSec').value=String(s).padStart(2,'0');$('#tMin').value=m;if(tot>0){tLeft=tTotal=tot;S.tLast=tot;save();const v=$('#tVal');v&&(v.style.strokeDashoffset=0);document.querySelectorAll('.tpre [data-tset]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.tset==tot))}}if(e.target.id=='hwDue'){hwForm.due=e.target.value;document.querySelectorAll('[data-hwdue]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hwdue==e.target.value))}if(e.target.id=='ckSubj'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.subj=e.target.value.trim().slice(0,30);save();render()}}if(e.target.id=='stuPhoto'&&e.target.files[0]){readPhoto(e.target.files[0]);e.target.value=''}if(e.target.id=='sFit'){S.seatFit=e.target.checked;save();render()}if(e.target.id=='ckDue'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.due=e.target.value;save();render()}}if(e.target.id=='sShowG'){S.showG=e.target.checked;save();render()}if(e.target.id=='alarmSel'){S.alarm=e.target.value;save();cuteAlarm(true)}if(e.target.id=='s3d'){seatsOf(C()).d3=e.target.checked;save();render()}if(e.target.id=='attDate'){attDate=e.target.value||today();render()}if(e.target.id=='noRepeat'){S.noRepeat=e.target.checked;drawData(C()).drawn=[];save();render()}if(e.target.id=='wRemove'){S.wRemove=e.target.checked;wHi=-1;save();render()}if(e.target.id=='wListSel'){S.wList=e.target.value;wHi=-1;wheelLast='';wLastIds=[];wAng=0;save();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=C();
  if(d.act=='bkSave'){bkSave();return}
+ if(/^sh(Start|Add|Remove|Stop|Leave)$/.test(d.act||'')&&SH){shAction(d.act,b);return}
  if(d.act=='abChoose'){abChoose();return}
  if(d.act=='abNow'){abRun(true).then(ok=>{if(!ok){const a=$('#abMsg');a&&(a.textContent='Allow ClassNest to use the folder, or choose it again.')}if($('#sheet').classList.contains('on')&&$('#abMsg'))settingsSheet('data')});return}
  if(d.act=='abOff'){S.abOn=false;save();idel('kv','bkdir');settingsSheet('data');abBar();return}
@@ -3050,7 +3149,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
   const rd=sel=>[...document.querySelectorAll(sel+' .li')].map(r=>{const[a,p]=r.querySelectorAll('input');return{id:r.dataset.cid,name:a.value.trim()||'Card',pts:Math.round(+p.value)||1,ic:r.querySelector('select').value}});c.cards=rd('#cardList');c.ccards=rd('#ccardList');
   c.sample=false;closeSheet();save();render()}
  if(A=='resetPts')confirmSheet('Reset all points and golden eggs for this class?',()=>{c.log=[];save();render()});
- if(A=='delClass')confirmSheet(`Delete ${esc(c.name)}?`,()=>{S.classes.splice(S.cur,1);if(!S.classes.length)S.classes.push(newClass('My class',[]));S.cur=0;save();render()});
+ if(A=='delClass')confirmSheet(c.shared&&SH?(c.shared.owner===SH.me?`Delete ${esc(c.name)}? This also removes it for the other teachers it's shared with.`:`Remove ${esc(c.name)} from your list? The other teachers keep it.`):`Delete ${esc(c.name)}?`,async()=>{if(c.shared&&SH){try{c.shared.owner===SH.me?await SH.stop(c.shared.id):await SH.remove(c.shared.id,SH.me)}catch(e){}delete shBase[c.shared.id];shSaveBase()}S.classes.splice(S.cur,1);if(!S.classes.length)S.classes.push(newClass('My class',[]));S.cur=0;save();render()});
 });
 /* drag and drop seats */
 let drag=null;
@@ -3615,7 +3714,7 @@ try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}ca
  if(got&&got.str){S=JSON.parse(got.str);migrate();try{localStorage.setItem('classnest',got.str)}catch(e){}render()}else save();
  syncUI();
  for(const c of S.classes){try{const b=await cloudGet(d,cloudBase+'board_'+c.id);if(b&&b.str){const B=JSON.parse(b.str);bd.m=bd.m||{};bd.m[c.id]=B;try{localStorage.setItem('classnest-board-'+c.id,b.str)}catch(e){}}else{let L=null;try{L=localStorage.getItem('classnest-board-'+c.id)}catch(e){}L&&track(cloudPut(d,cloudBase+'board_'+c.id,L))}}catch(e){}}
- if(tab=='tools'&&tool=='board')render()}catch(e){docRef=null;cloudDb=null;syncUI()}})();
+ if(tab=='tools'&&tool=='board')render();shInit()}catch(e){docRef=null;cloudDb=null;syncUI()}})();
 }
 </script>
 <div id="ja-copyright" style="position:fixed;right:8px;bottom:6px;z-index:2147483647;font:11px/1.2 system-ui,-apple-system,sans-serif;color:#555;background:rgba(255,255,255,.75);padding:2px 6px;border-radius:6px;pointer-events:none;">© 2027 Jasper Ang</div>
