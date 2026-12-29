@@ -325,6 +325,7 @@ textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:
 .stp[hidden]{display:none}
 .savebar{position:sticky;bottom:-28px;margin:16px -18px -28px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
 .addw{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+.impok{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#e7f8ef;border:1px solid #b6e8cc;color:#0a6b47;font-weight:800}.impok button{min-height:34px;padding:0 14px}
 .impt{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}.impt table{width:100%;border-collapse:collapse;font-size:14px}.impt th{text-align:left;font-size:12px;color:var(--mut,#5b6b7a);background:var(--bg);padding:6px 10px}.impt td{padding:6px 10px;border-top:1px solid var(--line)}.impu{font-size:11px;font-weight:800;color:#6d28d9;background:#efe7ff;border-radius:6px;padding:1px 6px}.impc{margin-top:10px;border:2px solid #c9b6ff}
 .photo{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px dashed var(--line);border-radius:12px;font-weight:800;cursor:pointer;background:var(--bg)}
 .photo input{position:absolute;opacity:0;width:1px;height:1px}.photo:focus-within{outline:3px solid var(--yel)}
@@ -1982,7 +1983,7 @@ function renderEgg(){const c=C(),w=classPts(c),g=c.eggGoal||10,eggs=Math.floor(w
 function renderClassSel(){$('#clsSel').innerHTML=S.classes.map((c,i)=>`<option value="${i}" ${i==S.cur?'selected':''}>${c.shared?'👥 ':''}${esc(c.name)}</option>`).join('')+'<option value="new">+ Add class</option>'}
 
 const ICONS={nt:'<path d="M6 3h10l3 3v15H6zM6 3v18M9 8h6M9 12h6M9 16h4"/>',hw:'<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2zM4 19V5M8 7h7M8 11h5"/>',ck:'<path d="M9 4h6v3H9zM7 5H5v16h14V5h-2M8 12l2 2 4-4M8 17h8"/>',seats:'<path d="M3 3h18v5H3zM5 12h6v4H5zM13 12h6v4h-6zM7 16v4M17 16v4"/>',class:'<path d="M4 20v-2a5 5 0 015-5h6a5 5 0 015 5v2M12 10a4 4 0 100-8 4 4 0 000 8z"/>',att:'<path d="M4 5h16v15H4zM4 10h16M9 3v4M15 3v4M8 15l2 2 5-5"/>',tools:'<path d="M12 7v5l3 3M12 21a9 9 0 100-18 9 9 0 000 18z"/>',rep:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'};
-function renderTabs(){$('#tabs').innerHTML=[['class','Class','Class'],['att','Attendance','Attend'],['seats','Seats','Seats'],['hw','Homework','HW'],['ck','Checklist','Checks'],['nt','Notes','Notes'],['tools','Tools','Tools'],['rep','Reports','Report']].map(([k,n,sh])=>`<button data-tab="${k}" aria-current="${tab==k}" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span class="tl">${n}</span><span class="ts" aria-hidden="true">${sh}</span></button>`).join('')+`<button class="tabtg" data-act="tabTg" aria-label="Hide tabs" title="Hide tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;document.body.classList.toggle('tabhide',!!S.tabHide);if(!$('#tabShow'))document.body.insertAdjacentHTML('beforeend','<button id="tabShow" data-act="tabTg" aria-label="Show tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Tabs</span></button>')}
+function renderTabs(){$('#tabs').innerHTML=[['class','Class','Class'],['seats','Seats','Seats'],['hw','Homework','HW'],['ck','Checklist','Checks'],['nt','Notes','Notes'],['tools','Tools','Tools'],['rep','Reports','Report']].map(([k,n,sh])=>`<button data-tab="${k}" aria-current="${tab==k}" aria-label="${n}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[k]}</svg><span class="tl">${n}</span><span class="ts" aria-hidden="true">${sh}</span></button>`).join('')+`<button class="tabtg" data-act="tabTg" aria-label="Hide tabs" title="Hide tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>`;document.body.classList.toggle('tabhide',!!S.tabHide);if(!$('#tabShow'))document.body.insertAdjacentHTML('beforeend','<button id="tabShow" data-act="tabTg" aria-label="Show tabs"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg><span>Tabs</span></button>')}
 
 let bumped=new Set();
 const gb=s=>s&&s.g?`<span class="gb ${s.g}" aria-label="${s.g=='B'?'Boy':'Girl'}">${s.g}</span>`:'';
@@ -2015,7 +2016,7 @@ let seatMode='arrange',picked=null,layOpen=false;
 function seatBtn(c,sid,slot,award,a){if(!sid)return `<button class="seat empty" data-slot="${slot}" aria-label="Empty seat">${award?'':'Empty'}</button>`;
  const s=c.students.find(x=>x.id==sid),p=ptsOf(c,sid);
  return `<button class="seat ${a[sid]=='A'?'abs':''} ${picked==sid?'picked':''} ${bumped.has(sid)?'bump':''}${ptTier(p)}" data-slot="${slot}" ${award?`data-stu="${sid}"`:`data-sid="${sid}"`}>${S.showG!==false?gb(s):''}${s.tall&&!award&&c.tallTag!==false?'<span class="tallb" title="Tall">↑ Tall</span>':''}${av(s.av,0,s.g)}<b class="nm">${esc(s.name)}</b>${clsTag(s)}<span class="pts ${p<0?'lo':''}">${p}</span></button>`}
-function seatRoom(c,arrange,noTray){const S2=seatsOf(c),a=c.att[today()]||{},ac=ACROSS[S2.size]||S2.size,teacher=S2.view=='teacher';
+function seatRoom(c,arrange,noTray){const S2=seatsOf(c),a={},ac=ACROSS[S2.size]||S2.size,teacher=S2.view=='teacher';
  const tables=[];for(let t=0;t<S2.tables;t++)tables.push(t);
  const rows=[];for(let i=0;i<tables.length;i+=S2.cols){const r=tables.slice(i,i+S2.cols);while(r.length<S2.cols)r.push(-1);rows.push(r)}
  const rowsV=teacher?rows.slice().reverse().map(r=>r.slice().reverse()):rows;
@@ -2035,7 +2036,7 @@ function viewSeats(){const c=C();if(!c.students.length)return '<div class="empty
  <div class="selay${S.seSideHide?' noside':''}"><aside class="seside">
   <div class="sesec"><div class="seg sefull" role="group" aria-label="Mode"><button data-smode="arrange" aria-pressed="${arr}">Arrange</button><button data-smode="award" aria-pressed="${!arr}">Award</button></div>
    <div class="seg sefull" role="group" aria-label="Point of view"><button data-sview="student" aria-pressed="${S2.view!='teacher'}">Students' view</button><button data-sview="teacher" aria-pressed="${S2.view=='teacher'}">Teacher's view</button></div>
-   <p class="note sehelp">${arr?'Drag a student onto another seat to swap, or tap two students. Drag to the tray to unseat.':'Tap a student, table, row name or column label to give a card. Absent students are faded.'}</p>${!arr?rowUndoBtn(c):''}</div>
+   <p class="note sehelp">${arr?'Drag a student onto another seat to swap, or tap two students. Drag to the tray to unseat.':'Tap a student, table, row name or column label to give a card.'}</p>${!arr?rowUndoBtn(c):''}</div>
   ${arr?`<div class="sesec"><h4>Shuffle and group</h4><div class="sebtns"><button class="pri" data-sarr="random">Randomise</button><button data-sarr="mix">Mixed groups</button><button data-sarr="similar">Similar groups</button><button data-sarr="az">A–Z</button><button data-sarr="compact">Fill gaps</button><button data-sarr="unseat">Unseat all</button></div>
    <h5>By gender</h5><div class="sebtns"><button data-sarr="alt">Boy–girl</button><button data-sarr="gbal">Balanced</button><button data-sarr="gsame" style="grid-column:1/-1">Same-gender tables</button></div>
    <p class="note sehelp">Mixed spreads high and low points across tables; similar puts close points together.</p></div>`:''}
@@ -2139,10 +2140,10 @@ function rowBar(c){const S2=seatsOf(c);if(!S2||!S2.cols||!c.students.length)retu
 document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-rper],[data-rowgive],[data-act=rowOpen]');if(!t)return;e.stopPropagation();const c=C();
  if(t.dataset.act=='rowOpen'){c.rowOpen=c.rowOpen===false;save();render();return}
  if(t.dataset.rper){c.rowPer=t.dataset.rper;save();render();return}
- const k=+t.dataset.rowgive,r=seatRows(c).find(x=>x.k==k),a=c.att[today()]||{};if(r){const ids=r.ids.filter(id=>a[id]!='A');if(ids.length){giveSheet(ids);rowPend={k,label:r.label}}}},true);
+ const k=+t.dataset.rowgive,r=seatRows(c).find(x=>x.k==k),a={};if(r){const ids=r.ids.filter(id=>a[id]!='A');if(ids.length){giveSheet(ids);rowPend={k,label:r.label}}}},true);
 const GPAL=['#14B8A6','#8B5CF6','#F97316','#EC4899','#3B82F6','#22C55E','#EAB308','#EF4444'];
 function gBand(i,col){const c=col||GPAL[i%GPAL.length],n=parseInt(c.slice(1),16),m=k=>'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0')).join('');return `style="--gc:${c};--gb:${m(.72)};--gb2:${m(.9)}"`}
-function viewClass(){const c=C(),a=c.att[today()]||{};multi=false;
+function viewClass(){const c=C(),a={};multi=false;
  if(!c.students.length)return `<div class="empty"><h2>No students yet</h2><p>Add your class list in Settings.</p><button class="pri" data-act="settings">Add students</button></div>`;
  const nono=!c.students.some(s=>s.no)?' nono':'',st=clsSorted(c),ids=new Set(c.students.map(s=>s.id));[...sel].forEach(x=>ids.has(x)||sel.delete(x));
  let body;
@@ -2164,7 +2165,7 @@ function viewClass(){const c=C(),a=c.att[today()]||{};multi=false;
  <div class="cv ${showFame(c)?'has':''}"><div>${body}</div>${showFame(c)?sidePanel({...c,panel:'fame'}):''}</div>
  ${n?`<div class="selbar" role="region" aria-label="Selected students"><b>${n} selected</b><button class="pri" data-act="giveSel">Give card to ${n}</button><button data-act="selClear">Clear</button></div>`:''}
  ${c.sample?'<p class="note">Sample class with made-up names. Edit or replace it in Settings.</p>':''}`}
-document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csel],[data-cselg],[data-cselr],[data-lsort],[data-act=selAll],[data-act=selClear]');if(!t)return;e.stopPropagation();const c=C(),a=c.att[today()]||{};
+document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest('[data-csel],[data-cselg],[data-cselr],[data-lsort],[data-act=selAll],[data-act=selClear]');if(!t)return;e.stopPropagation();const c=C(),a={};
  if(t.dataset.csel){const id=t.dataset.csel;sel.has(id)?sel.delete(id):sel.add(id)}
  else if(t.dataset.cselg){const g=c.students.filter(s=>(clsLabel(s.cls)||'No class')==t.dataset.cselg),all=g.every(s=>sel.has(s.id));g.forEach(s=>all?sel.delete(s.id):sel.add(s.id))}
  else if(t.dataset.cselr!=null){const k=+t.dataset.cselr,R=seatRows(c),seated=new Set(R.flatMap(r=>r.ids)),g=k<0?c.students.filter(s=>!seated.has(s.id)):((R.find(r=>r.k==k)||{ids:[]}).ids.map(id=>c.students.find(s=>s.id==id)).filter(Boolean)),all=g.every(s=>sel.has(s.id));g.forEach(s=>all?sel.delete(s.id):sel.add(s.id))}
@@ -2175,11 +2176,6 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 
 const ST={P:'Present',L:'Late',E:'Left early',A:'Absent'},ORDER=['P','L','E','A'];
 let attDate=today();
-function viewAtt(){const c=C(),a=c.att[attDate]||{};const cnt={P:0,L:0,E:0,A:0};c.students.forEach(s=>cnt[a[s.id]||'P']++);
- return `<div class="row"><h2>Attendance</h2><input type="date" id="attDate" value="${attDate}" aria-label="Date"><button data-act="allP">Mark all present</button><button data-exp="att">Download (.csv)</button></div><p class="note" style="margin:0 0 6px">Absent students are faded in the Class and Seats views and left out of "Card for everyone". <span id="expStatus" aria-live="polite"></span></p>
- <p class="note">Tap a name to cycle: present → late → left early → absent. ${ORDER.map(k=>`<span class="tag ${k}">${ST[k]} ${cnt[k]}</span>`).join(' ')}</p>
- <div class="att">${c.students.map(s=>{const v=a[s.id]||'P';return `<button data-att="${s.id}"><span>${esc(s.name)}</span><span class="tag ${v}">${ST[v]}</span></button>`}).join('')}</div>`}
-
 let drawRows=null;
 function seatRows(c){const st=seatsOf(c),out=[];if(!st||!st.cols)return out;for(let k=0;k<st.cols;k++){const ids=[];for(let t=k;t<st.tables;t+=st.cols)for(let q=0;q<st.size;q++){const x=st.map[t*st.size+q];x&&c.students.some(s=>s.id==x)&&ids.push(x)}if(ids.length)out.push({k,label:colName(c,k),ids})}return out}
 /* ===== noise meter ===== */
@@ -2466,7 +2462,7 @@ function viewRep(){const c=C();if(!c.students.length)return '<div class="empty">
  if(repView=='seat')return nav+head+viewTab(c);
  if(repView=='hw')return nav+head+viewHw(c,p);
  if(repView=='exp')return nav+head+`<div class="card" style="display:grid;gap:10px;max-width:560px"><p style="margin:0">Download a spreadsheet you can open in Excel or Google Sheets.</p>
-  <button class="pri" data-exp="log">Behaviour records and memos (.csv)</button><button data-exp="ck">Checklists (.csv)</button><button data-exp="seat">Points table by seat (.csv)</button><button data-exp="att">Attendance register (.csv)</button><p class="note" id="expStatus" aria-live="polite" style="margin:0">${c.log.length} records · ${c.checks.length} checklists</p></div>`;
+  <button class="pri" data-exp="log">Behaviour records and memos (.csv)</button><button data-exp="ck">Checklists (.csv)</button><button data-exp="seat">Points table by seat (.csv)</button><p class="note" id="expStatus" aria-live="polite" style="margin:0">${c.log.length} records · ${c.checks.length} checklists</p></div>`;
  const D=repData(c,p),N=c.students.length;
  if(repView=='stu'){const cmp={pts:(a,b)=>b.pts-a.pts,name:(a,b)=>a.s.name.localeCompare(b.s.name),nn:(a,b)=>b.n-a.n,miss:(a,b)=>b.miss.length-a.miss.length,last:(a,b)=>a.lastW-b.lastW}[stuSort];
   const all=D.st.slice().sort(cmp),nf=all.filter(flagged).length,rows=stuFlag?all.filter(flagged):all;
@@ -2636,7 +2632,7 @@ function vheadDecorate(){const v=$('#view');let rail=$('#vrail');const el=v&&v.f
  tg.innerHTML=S.subHide?chev('M9 6l6 6-6 6')+'<span>Options</span>':chev('M15 6l-6 6 6 6');tg.setAttribute('aria-label',S.subHide?'Show options':'Hide options');tg.title=S.subHide?'Show options':'Hide options';if(v.querySelector('.room'))requestAnimationFrame(()=>fitFloor())}
 addEventListener('resize',()=>{const w=innerWidth>=RAIL_MIN;if(w!==railW){railW=w;render()}});
 function render(){migCls();document.body.dataset.nf=S.nameFont||'baloo';queueMicrotask(()=>{vheadDecorate();requestAnimationFrame(railFit)});renderClassSel();renderEgg();renderTabs();
- $('#view').innerHTML=tab=='class'?viewClass():tab=='seats'?viewSeats():tab=='hw'?viewHwk():tab=='nt'?viewNotes():tab=='ck'?viewCk():tab=='att'?viewAtt():tab=='tools'?viewTools():viewRep();
+ $('#view').innerHTML=tab=='class'?viewClass():tab=='seats'?viewSeats():tab=='hw'?viewHwk():tab=='nt'?viewNotes():tab=='ck'?viewCk():tab=='tools'?viewTools():viewRep();
  fitFloor();renderFs();if(tab=='nt'&&NS.lib)fillThumbs();if(tab=='tools'&&tool=='wheel')drawWheel();if(tab=='tools'&&tool=='board')requestAnimationFrame(initBoard)}
 
 /* sheets */
@@ -2691,7 +2687,7 @@ function openHist(sid){histSid=sid;const c=C(),s=c.students.find(x=>x.id==sid);i
  openSheet(`<div class="row" style="margin:0">${av(s.av,0,s.g).replace('<svg','<svg width="56" height="56"')}<h2 style="font-size:26px">${esc(s.name)}</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="stats"><span>${x.w} Wow</span><span>${x.n} No-no</span><span>Points ${x.w} − ${x.n} = ${x.w-x.n}</span></div>
  <div class="hist">${L.length?L.map(l=>`<div><span style="flex:1">${l.memo?'<b>Memo</b>':esc(l.name)} <span class="note">${dt(l.t)}${l.by?' · '+esc(String(l.by).split('@')[0]):''}</span>${l.memo?`<span class="memo">${esc(l.memo)}</span>`:''}</span>${l.memo?`<button class="x ghost" data-editlog="${l.t}">Edit</button>`:`<b class="num" style="color:${l.pts>0?'var(--ok)':'var(--tom)'}">${l.pts>0?'+':''}${l.pts}</b>`}<button class="x ghost" data-dellog="${l.t}" aria-label="Delete record" style="color:var(--tom)">Delete</button></div>`).join(''):'<p class="note">No records yet.</p>'}</div>`)}
-function pickSheet(){const c=C(),a=c.att[today()]||{};openSheet(`<div class="row" style="margin:0"><h2 style="font-size:26px">Award students</h2><button class="ghost" data-act="close">Close</button></div>
+function pickSheet(){const c=C(),a={};openSheet(`<div class="row" style="margin:0"><h2 style="font-size:26px">Award students</h2><button class="ghost" data-act="close">Close</button></div>
  <div class="row"><button data-act="pickAll">Everyone present</button><button data-act="pickNone">Clear</button></div>
  <div class="pick">${c.students.map(s=>`<button class="stu ${pickSet.has(s.id)?'sel':''} ${a[s.id]=='A'?'abs':''}" data-pick="${s.id}" aria-pressed="${pickSet.has(s.id)}">${av(s.av,0,s.g)}<b>${esc(s.name)}</b></button>`).join('')}</div>
  <button class="pri" data-act="pickGo" ${pickSet.size?'':'disabled'} style="width:100%">Choose a card for ${pickSet.size} student${pickSet.size==1?'':'s'}</button>`)}
@@ -2791,6 +2787,16 @@ async function rosterFromFile(f){const n=(f.name||'').toLowerCase();if(f.size>5e
  if(/\.xls$/.test(n))throw{msg:'Old Excel files (.xls) can\'t be read. In Excel choose File, Save As, Excel Workbook (.xlsx), then try again.'};
  if(/\.xlsx$/.test(n)||/spreadsheetml/.test(f.type))return rosterTable(await xlsxRows(await f.arrayBuffer()));
  return rosterTable(csvRows(await f.text()))}
+let IMP_UNDO=null;
+/* a chosen file is added and saved straight away, with Undo */
+function impAuto(list){if(!list||!list.length){IMP=null;impMsg("Couldn't find any names in that file. Check there's a column of names, then try again.");return}
+ const c=C(),before=JSON.parse(JSON.stringify(c.students)),have=new Set([...document.querySelectorAll('#stuList .sli')].map(r=>r.querySelector('input').value.trim().toLowerCase()));
+ const seen=new Set();list=list.filter(x=>{const k=x.name.toLowerCase();if(seen.has(k))return false;seen.add(k);return true});
+ const upd=list.filter(x=>have.has(x.name.toLowerCase())).length,add=list.length-upd;
+ IMP=list;impApply();const sv=document.querySelector('[data-act=saveSet]');if(sv)sv.click();
+ IMP_UNDO={cid:c.id,students:before};settingsSheet('stu');
+ const el=$('#impPrev');if(el)el.innerHTML=`<div class="impok"><span>✓ ${add?`Added ${add} student${add==1?'':'s'}`:''}${add&&upd?' and ':''}${upd?`${add?'updated':'Updated'} ${upd}`:''}. Saved.</span><button class="ghost" data-act="impUndo">Undo</button></div>`;
+ el&&el.scrollIntoView({block:'center'})}
 function impMsg(t){const el=$('#impPrev');if(el)el.innerHTML=`<p class="note" style="margin:8px 0;color:var(--tom)">${esc(t)}</p>`}
 function impShow(list){const el=$('#impPrev');if(!el)return;if(!list||!list.length){IMP=null;impMsg("Couldn't find any names. Check there's a column of names, then try again.");return}
  const have=new Map([...document.querySelectorAll('#stuList .sli')].map(r=>[r.querySelector('input').value.trim().toLowerCase(),r]).filter(x=>x[0]));
@@ -2831,7 +2837,7 @@ function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avT
  <section class="stp" data-p="stu" ${setTab=='stu'?'':'hidden'}>
  <h3 style="font-size:18px;margin:6px 0">Add students</h3>
  <div class="addw">
-  <div class="card"><b>From your class list file</b><p class="note" style="margin:2px 0 6px">Choose an Excel (.xlsx) or CSV file. Columns can be in any order: name, register no., gender, class. Extra columns are ignored.</p><label class="photo"><input type="file" id="stuFile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span>Choose file</span></label><button class="ghost" data-act="stuTpl" style="margin-top:6px;width:100%">Download Excel template (with dropdowns)</button></div>
+  <div class="card"><b>From your class list file</b><p class="note" style="margin:2px 0 6px">Choose an Excel (.xlsx) or CSV file and the students are added straight away. Columns can be in any order: name, register no., gender, class. Extra columns are ignored.</p><label class="photo"><input type="file" id="stuFile" accept=".xlsx,.csv,.tsv,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv"><span>Choose file</span></label><button class="ghost" data-act="stuTpl" style="margin-top:6px;width:100%">Download Excel template (with dropdowns)</button></div>
   <div class="card"><b>Or paste</b><p class="note" style="margin:2px 0 6px">Copy the rows from Excel or Google Sheets and paste them here, or type one student per line: register no., name, gender (B or G) and class, e.g. "1 Aisha Tan G 4 RP". Only the name is needed.</p><textarea id="pasteStu" rows="5" placeholder="1 Aisha Tan G 4 RP&#10;2 Ben Lim B 4 RP&#10;Chen Wei"></textarea><button class="pri" data-act="pasteAdd" style="margin-top:6px;width:100%">Read these</button></div>
   <div id="impPrev" aria-live="polite" style="grid-column:1/-1"></div>
  </div>
@@ -2978,12 +2984,12 @@ function swView(){const t=wNow(),run=!!wStart,L=wLaps,splits=L.map((v,i)=>v-(i?L
 /* ===== random matchup (kawaii team cards) ===== */
 let mtG=null,mtSeed=0;
 const MTEAM=[['Pandas','🐼','#d9f2ff'],['Foxes','🦊','#ffe1cc'],['Bunnies','🐰','#ffe0ee'],['Frogs','🐸','#ddf7d0'],['Tigers','🐯','#fff0bf'],['Koalas','🐨','#e7e3ff'],['Penguins','🐧','#dff4f7'],['Owls','🦉','#f3e6d6'],['Lions','🦁','#ffe9b8'],['Piglets','🐷','#ffd9e0'],['Monkeys','🐵','#f1e2d3'],['Puppies','🐶','#e3efff'],['Kittens','🐱','#fdeede'],['Bears','🐻','#efe0cf'],['Mice','🐭','#eceff4'],['Hamsters','🐹','#fff1d9'],['Chicks','🐥','#fff6bf'],['Whales','🐳','#d6f0ff'],['Turtles','🐢','#dcf5e4'],['Unicorns','🦄','#f6e1ff']];
-function mtMake(){const c=C(),a=c.att[today()]||{},pres=c.students.filter(s=>a[s.id]!='A'),n=pres.length;if(!n){mtG=[];return}
+function mtMake(){const c=C(),a={},pres=c.students.filter(s=>a[s.id]!='A'),n=pres.length;if(!n){mtG=[];return}
  const k=Math.max(1,Math.floor(n/matchSize)),G=[...Array(k)].map(()=>[]);
  const order=S.mBal?[...shuffle(pres.filter(s=>s.g=='B')),...shuffle(pres.filter(s=>s.g!='B'))]:shuffle(pres);
  order.forEach((s,i)=>{const r=Math.floor(i/k),col=r%2?k-1-(i%k):i%k;G[col].push(s.id)});
  mtSeed=Math.floor(Math.random()*MTEAM.length);mtG=G.map(x=>shuffle(x));try{sfx&&sfx('tick')}catch(_){}}
-function mtView(){const c=C(),stu=id=>c.students.find(s=>s.id==id),G=(mtG||[]).map(g=>g.filter(stu)).filter(g=>g.length),a=c.att[today()]||{},pres=c.students.filter(s=>a[s.id]!='A').length;
+function mtView(){const c=C(),stu=id=>c.students.find(s=>s.id==id),G=(mtG||[]).map(g=>g.filter(stu)).filter(g=>g.length),a={},pres=c.students.filter(s=>a[s.id]!='A').length;
  const opts=`<div class="tset tsetrow"><span class="tslab">Group size</span><div class="seg">${[2,3,4,5,6].map(n=>`<button data-msize="${n}" aria-pressed="${matchSize==n}">${n}</button>`).join('')}</div></div>
   <label class="dopt tset"><input type="checkbox" id="mBal" ${S.mBal?'checked':''}> Mix boys and girls evenly</label>`;
  const cards=G.map((g,i)=>{const T=MTEAM[(mtSeed+i)%MTEAM.length];return `<div class="mtcard" style="--bg:${T[2]};animation-delay:${(i*.06).toFixed(2)}s"><div class="mthead"><span class="mtemo">${T[1]}</span><b>Team ${T[0]}</b><small>${g.length}</small></div>
@@ -2991,7 +2997,7 @@ function mtView(){const c=C(),stu=id=>c.students.find(s=>s.id==id),G=(mtG||[]).m
   <button class="mtaward" data-act="drGive" data-ids="${g.join(',')}">★ Award team</button></div>`}).join('');
  return `<div class="tzwrap mtwrap"><div class="tz mt"><div class="mttop"><div class="mttitle"><span class="mtbig">🎲</span><div><b>Random matchup</b><small>${pres} students present · groups of ${matchSize}${S.mBal?' · boys and girls mixed':''}</small></div></div>
   <button class="tzgo" data-act="match"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg> ${G.length?'Shuffle again':'Make groups'}</button></div>
-  ${G.length?`<div class="mtgrid">${cards}</div>`:`<div class="mtempty"><div class="mtdice">🎲</div><p>Pick a group size, then tap <b>Make groups</b>.<br>Absent students are left out.</p></div>`}${opts}</div></div>`}
+  ${G.length?`<div class="mtgrid">${cards}</div>`:`<div class="mtempty"><div class="mtdice">🎲</div><p>Pick a group size, then tap <b>Make groups</b>.</p></div>`}${opts}</div></div>`}
 document.addEventListener('change',e=>{if(e.target.id=='mBal'){S.mBal=e.target.checked;save();if(mtG&&mtG.length)mtMake();render()}});
 /* ===== themed timer scenes (kawaii) ===== */
 let tEnded=false,tBig=false;
@@ -3176,7 +3182,7 @@ async function bExport(){const B=bd(),cv=document.createElement('canvas');cv.wid
 $('#clsSel').addEventListener('change',e=>{if(e.target.value=='new'){const c=newClass('New class',[]);S.classes.push(c);S.cur=S.classes.length-1;save();render();settingsSheet('class');const n=$('#sName');if(n){n.focus();n.select()}}else{S.cur=+e.target.value;sel.clear();save();render()}});
 $('#setBtn').onclick=settingsSheet;
 document.addEventListener('toggle',e=>{if(e.target.id=='layBox'){layOpen=e.target.open;requestAnimationFrame(railFit)}},true);
-document.addEventListener('change',e=>{if(e.target.id=='bBg'){bd().bg=e.target.value;bSave();render()}if(e.target.id=='bkFile'&&e.target.files[0]){bkLoad(e.target.files[0]);e.target.value=''}if(e.target.id=='cGoalBar'){C().goalBar=e.target.checked;save();render()}if(e.target.id=='cFame'){C().fame=e.target.checked;save();render()}if(e.target.id=='cRowBar'){C().rowBar=e.target.checked;save();render()}if(e.target.id=='sTallTag'){C().tallTag=e.target.checked;save();render()}if(e.target.id=='sTall'){const c=C();c.tallBack=e.target.checked;if(c.tallBack)tallBack(c);save();render()}if(e.target.id=='bFinger'){S.bFinger=e.target.checked;save();render()}if(e.target.id=='tMin'||e.target.id=='tSec'){const m=Math.max(0,Math.min(180,parseInt($('#tMin').value)||0)),s=Math.max(0,Math.min(59,parseInt($('#tSec').value)||0)),tot=m*60+s;$('#tSec').value=String(s).padStart(2,'0');$('#tMin').value=m;if(tot>0){tLeft=tTotal=tot;S.tLast=tot;save();const v=$('#tVal');v&&(v.style.strokeDashoffset=0);document.querySelectorAll('.tpre [data-tset]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.tset==tot))}}if(e.target.id=='hwDue'){hwForm.due=e.target.value;document.querySelectorAll('[data-hwdue]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hwdue==e.target.value))}if(e.target.id=='ckSubj'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.subj=e.target.value.trim().slice(0,30);save();render()}}if(e.target.id=='stuFile'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';rosterFromFile(f).then(impShow,err=>impMsg(err&&err.msg||"Couldn't read that file. Save it as .xlsx or .csv and try again, or copy the rows and paste them."))}if(e.target.id=='sFit'){S.seatFit=e.target.checked;save();render()}if(e.target.id=='ckDue'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.due=e.target.value;save();render()}}if(e.target.id=='sShowG'){S.showG=e.target.checked;save();render()}if(e.target.id=='alarmSel'){S.alarm=e.target.value;save();cuteAlarm(true)}if(e.target.id=='s3d'){seatsOf(C()).d3=e.target.checked;save();render()}if(e.target.id=='attDate'){attDate=e.target.value||today();render()}if(e.target.id=='noRepeat'){S.noRepeat=e.target.checked;drawData(C()).drawn=[];save();render()}if(e.target.id=='wRemove'){S.wRemove=e.target.checked;wHi=-1;save();render()}if(e.target.id=='wListSel'){S.wList=e.target.value;wHi=-1;wheelLast='';wLastIds=[];wAng=0;save();render()}});
+document.addEventListener('change',e=>{if(e.target.id=='bBg'){bd().bg=e.target.value;bSave();render()}if(e.target.id=='bkFile'&&e.target.files[0]){bkLoad(e.target.files[0]);e.target.value=''}if(e.target.id=='cGoalBar'){C().goalBar=e.target.checked;save();render()}if(e.target.id=='cFame'){C().fame=e.target.checked;save();render()}if(e.target.id=='cRowBar'){C().rowBar=e.target.checked;save();render()}if(e.target.id=='sTallTag'){C().tallTag=e.target.checked;save();render()}if(e.target.id=='sTall'){const c=C();c.tallBack=e.target.checked;if(c.tallBack)tallBack(c);save();render()}if(e.target.id=='bFinger'){S.bFinger=e.target.checked;save();render()}if(e.target.id=='tMin'||e.target.id=='tSec'){const m=Math.max(0,Math.min(180,parseInt($('#tMin').value)||0)),s=Math.max(0,Math.min(59,parseInt($('#tSec').value)||0)),tot=m*60+s;$('#tSec').value=String(s).padStart(2,'0');$('#tMin').value=m;if(tot>0){tLeft=tTotal=tot;S.tLast=tot;save();const v=$('#tVal');v&&(v.style.strokeDashoffset=0);document.querySelectorAll('.tpre [data-tset]').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.tset==tot))}}if(e.target.id=='hwDue'){hwForm.due=e.target.value;document.querySelectorAll('[data-hwdue]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.hwdue==e.target.value))}if(e.target.id=='ckSubj'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.subj=e.target.value.trim().slice(0,30);save();render()}}if(e.target.id=='stuFile'&&e.target.files[0]){const f=e.target.files[0];e.target.value='';rosterFromFile(f).then(impAuto,err=>impMsg(err&&err.msg||"Couldn't read that file. Save it as .xlsx or .csv and try again, or copy the rows and paste them."))}if(e.target.id=='sFit'){S.seatFit=e.target.checked;save();render()}if(e.target.id=='ckDue'){const c=C(),k=c.checks.find(x=>x.id==c.ckSel);if(k){k.due=e.target.value;save();render()}}if(e.target.id=='sShowG'){S.showG=e.target.checked;save();render()}if(e.target.id=='alarmSel'){S.alarm=e.target.value;save();cuteAlarm(true)}if(e.target.id=='s3d'){seatsOf(C()).d3=e.target.checked;save();render()}if(e.target.id=='attDate'){attDate=e.target.value||today();render()}if(e.target.id=='noRepeat'){S.noRepeat=e.target.checked;drawData(C()).drawn=[];save();render()}if(e.target.id=='wRemove'){S.wRemove=e.target.checked;wHi=-1;save();render()}if(e.target.id=='wListSel'){S.wList=e.target.value;wHi=-1;wheelLast='';wLastIds=[];wAng=0;save();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset,c=C();
  if(d.act=='avOpen'&&target&&target.length==1){avPopOpen(target[0]);return}
  if(d.act=='avClose'){avPopClose();return}
@@ -3278,6 +3284,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(A=='pasteAdd'){impShow(rosterFromText($('#pasteStu').value))}
  if(A=='impGo')impApply();
  if(A=='stuTpl')stuTemplate();
+ if(A=='impUndo'&&IMP_UNDO&&IMP_UNDO.cid==c.id){c.students=IMP_UNDO.students;IMP_UNDO=null;save();render();settingsSheet('stu');const el=$('#impPrev');if(el)el.innerHTML='<p class="note" style="margin:8px 0">Undone. The list is back to how it was.</p>'}
  if(A=='impNo'){IMP=null;$('#impPrev').innerHTML=''}
  if(A=='reward')openReward();
  if(A=='rwSpin')rewardSpin();
@@ -3287,14 +3294,14 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
  if(A=='fsOpen'){fs=true;if(tab=='class')seatMode='award';picked=null;render();try{const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();r&&r.then(()=>{fsReal=true;setTimeout(fitFs,150)}).catch(()=>{})}catch(e){}}
  if(A=='fsClose'){fs=false;picked=null;if(fsReal&&document.fullscreenElement){try{document.exitFullscreen()}catch(e){}}fsReal=false;render()}
  if(A=='award'){pickSet=new Set();pickSheet()}
- if(A=='pickAll'){const a=c.att[today()]||{};pickSet=new Set(c.students.filter(s=>a[s.id]!='A').map(s=>s.id));pickSheet()}
+ if(A=='pickAll'){const a={};pickSet=new Set(c.students.filter(s=>a[s.id]!='A').map(s=>s.id));pickSheet()}
  if(A=='pickNone'){pickSet.clear();pickSheet()}
  if(A=='pickGo'&&pickSet.size)giveSheet([...pickSet]);
  if(A=='saveMemo'){const v=$('#memoTx').value.trim();if(!v)return;const t=Date.now();target.forEach((sid,i)=>c.log.push({t:t+i,sid,memo:v,pts:0,name:'Memo'}));save();closeSheet();render();overlay(`<div class="aw"><div class="awTxt">Memo saved</div><small>${target.length==1?esc((c.students.find(s=>s.id==target[0])||{}).name||''):target.length+' students'}</small></div>`,1200)}
  if(A=='settings')settingsSheet('stu');
  if(A=='multi'){multi=!multi;sel.clear();render()}
  if(A=='giveSel')giveSheet([...sel]);
- if(A=='giveAll'){const a=c.att[today()]||{};giveSheet(c.students.filter(s=>a[s.id]!='A').map(s=>s.id))}
+ if(A=='giveAll'){const a={};giveSheet(c.students.filter(s=>a[s.id]!='A').map(s=>s.id))}
  if(A=='shuffleSeats'){c.students=shuffle(c.students);save();render()}
  if(A=='ptStep'||A=='ptSet'){const i=$('#ptN');if(i){let v=A=='ptSet'?+b.dataset.v:(parseInt(i.value)||0)+(+b.dataset.d);i.value=Math.max(1,Math.min(999,v))}return}
  if(A=='ptGive'){const n=Math.max(1,Math.min(999,parseInt(($('#ptN')||{}).value)||0));if(!n)return;S.ptN=n;const s=+b.dataset.s;give('pts',{id:'pts',name:s>0?'Bonus points':'Points taken away',pts:s*n,ic:s>0?'star':'down'});return}

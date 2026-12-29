@@ -3,35 +3,293 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ClassNest</title>
+<title>ClassNest · The classroom app for teachers</title>
 <meta name="theme-color" content="#19D3C5">
-<meta name="description" content="ClassNest: class points, seating plans, attendance, homework and classroom tools for teachers.">
+<meta name="description" content="ClassNest helps teachers run their class: points and rewards, seating plans, homework, checklists, notes on worksheets and classroom tools. Sign in with your school account.">
 <link rel="icon" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-<meta http-equiv="refresh" content="0; url=https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<script>
+/* Teachers who ticked "go straight to the app" skip this page. Add ?home to the address to see it again. */
+var APP='https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec';
+try{if(localStorage.getItem('cn-skip-intro')==='1'&&!/[?&]home\b/.test(location.search))location.replace(APP)}catch(e){}
+</script>
 <style>
-:root{color-scheme:light}
+:root{--teal:#19D3C5;--teal2:#0fb5a8;--sky:#38bdf8;--pur:#7C3AED;--pur2:#6d28d9;--ink:#12344A;--mut:#557085;--line:#e3ecf2;--bg:#f5fbfd;--sun:#ffc93c;--pink:#ff6fa5;color-scheme:light}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#19D3C5,#38bdf8 55%,#818cf8);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;color:#0f172a}
-.card{width:min(420px,100%);background:#fff;border-radius:26px;box-shadow:0 24px 60px #0f172a40;padding:28px 26px;text-align:center}
-img{width:76px;height:76px;border-radius:18px}
-h1{margin:10px 0 4px;font-size:30px;color:#4f46e5}
-p{margin:6px 0;color:#475569;font-weight:600}
-a.go{display:block;margin:18px 0 10px;padding:14px;border-radius:14px;background:#4f46e5;color:#fff;font-weight:800;text-decoration:none;font-size:17px}
-a.go:focus-visible{outline:3px solid #a5b4fc;outline-offset:2px}
-small{display:block;color:#64748b;font-size:13px;margin-top:10px}
-small a{color:#4f46e5;font-weight:700}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--bg)}
+img{max-width:100%;height:auto;display:block}
+a{color:var(--pur)}
+h1,h2,h3{font-family:Fredoka,Inter,system-ui,sans-serif;line-height:1.15;margin:0}
+.wrap{width:min(1160px,100% - 40px);margin:0 auto}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:16px;font-weight:700;font-size:17px;text-decoration:none;border:0;cursor:pointer;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-1px)}
+.btn:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+.btn.pri{background:linear-gradient(135deg,var(--pur),#9b5cff);color:#fff;box-shadow:0 10px 24px #7c3aed40}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:0 1px 0 var(--line),0 6px 16px #12344a14}
+.btn svg{width:22px;height:22px;flex:none}
+/* header */
+header{position:sticky;top:0;z-index:20;background:#ffffffd9;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:20px;height:68px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--ink);font:700 23px Fredoka,sans-serif}
+.brand img{width:40px;height:40px;border-radius:11px}
+nav.top{display:flex;gap:4px;margin-left:auto}
+nav.top a{color:var(--mut);text-decoration:none;font-weight:600;font-size:15px;padding:8px 12px;border-radius:10px}
+nav.top a:hover{color:var(--ink);background:#eef6f9}
+header .btn{min-height:42px;padding:0 18px;font-size:15px;border-radius:12px}
+@media(max-width:860px){nav.top{display:none}header .btn{margin-left:auto}}
+/* hero */
+.hero{position:relative;overflow:hidden;background:radial-gradient(1200px 500px at 85% -10%,#c7f5f0 0,transparent 60%),radial-gradient(900px 500px at -10% 20%,#efe6ff 0,transparent 55%),var(--bg)}
+.hero .wrap{display:grid;grid-template-columns:1.02fr 1.18fr;gap:44px;align-items:center;padding:64px 0 72px}
+.pill{display:inline-flex;align-items:center;gap:8px;padding:6px 14px 6px 8px;border-radius:999px;background:#fff;border:1px solid var(--line);font-weight:600;font-size:14px;color:var(--mut)}
+.pill b{white-space:nowrap;background:var(--teal);color:#fff;border-radius:999px;padding:2px 10px;font-size:12px;letter-spacing:.02em}
+.hero h1{font-size:clamp(38px,5.2vw,60px);margin:18px 0 16px;letter-spacing:-.01em}
+.hero h1 em{font-style:normal;background:linear-gradient(120deg,var(--pur),var(--teal2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--mut);margin:0 0 28px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin:16px 0 0;font-size:14px;color:var(--mut)}
+.skip{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;color:var(--mut);cursor:pointer}
+.skip input{width:18px;height:18px;accent-color:var(--pur)}
+.shots{position:relative}
+.laptop{border-radius:18px;background:#fff;padding:10px 10px 12px;box-shadow:0 30px 70px #12344a30,0 0 0 1px #12344a12}
+.laptop .bar{display:flex;gap:6px;padding:2px 4px 9px}
+.laptop .bar i{width:10px;height:10px;border-radius:50%;background:#ffd2cc}.laptop .bar i:nth-child(2){background:#ffe7a8}.laptop .bar i:nth-child(3){background:#c8f0d8}
+.laptop img{border-radius:10px;border:1px solid var(--line)}
+.phone{position:absolute;right:-14px;bottom:-40px;width:27%;border-radius:30px;background:#12344A;padding:8px;box-shadow:0 24px 50px #12344a45}
+.phone img{border-radius:23px}
+@media(max-width:960px){.hero .wrap{grid-template-columns:1fr;padding:40px 0 70px}.phone{right:6px;width:28%}}
+/* strip */
+.strip{background:#fff;border-block:1px solid var(--line)}
+.strip .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;padding:22px 0}
+.strip div{display:flex;align-items:center;gap:12px;font-weight:600;font-size:15px}
+.strip span{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:20px;flex:none}
+@media(max-width:860px){.strip .wrap{grid-template-columns:1fr 1fr}}
+/* sections */
+section{padding:84px 0}
+.eyebrow{font-weight:700;color:var(--teal2);text-transform:uppercase;letter-spacing:.09em;font-size:13px}
+.sh{max-width:720px;margin:0 auto 40px;text-align:center}
+.sh h2{font-size:clamp(30px,3.6vw,42px);margin:8px 0 12px}
+.sh p{color:var(--mut);font-size:18px;margin:0}
+/* tour */
+.tour{display:grid;grid-template-columns:330px 1fr;gap:28px;align-items:start}
+.ttabs{display:grid;gap:10px}
+.ttab{text-align:left;background:#fff;border:2px solid transparent;border-radius:18px;padding:16px 18px;cursor:pointer;font:inherit;color:inherit;box-shadow:0 1px 0 var(--line);transition:border-color .15s,box-shadow .15s}
+.ttab b{display:flex;align-items:center;gap:10px;font:600 19px Fredoka,sans-serif}
+.ttab b span{font-size:22px}
+.ttab p{margin:6px 0 0;color:var(--mut);font-size:15px;display:none}
+.ttab[aria-selected=true]{border-color:var(--pur);box-shadow:0 12px 28px #7c3aed22}
+.ttab[aria-selected=true] p{display:block}
+.ttab:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.tview{background:#fff;border-radius:22px;padding:10px;box-shadow:0 24px 60px #12344a1f,0 0 0 1px #12344a10;position:sticky;top:90px}
+.tview img{border-radius:14px}
+@media(max-width:900px){.tour{grid-template-columns:1fr}.tview{position:static;order:-1}}
+/* features */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.feat{background:#fff;border-radius:20px;padding:24px;border:1px solid var(--line)}
+.feat .ic{display:grid;place-items:center;width:50px;height:50px;border-radius:15px;font-size:25px;margin-bottom:14px}
+.feat h3{font-size:21px;margin-bottom:6px}
+.feat p{margin:0;color:var(--mut);font-size:15.5px}
+@media(max-width:900px){.grid{grid-template-columns:1fr 1fr}}@media(max-width:600px){.grid{grid-template-columns:1fr}}
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;counter-reset:s}
+.step{position:relative;background:#fff;border-radius:20px;padding:26px 22px 24px;border:1px solid var(--line)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,var(--teal),var(--sky));color:#fff;font:700 20px Fredoka,sans-serif;margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:6px}
+.step p{margin:0;color:var(--mut);font-size:15.5px}
+@media(max-width:900px){.steps{grid-template-columns:1fr 1fr}}@media(max-width:560px){.steps{grid-template-columns:1fr}}
+/* guide */
+.guide{max-width:820px;margin:0 auto;display:grid;gap:10px}
+details{background:#fff;border:1px solid var(--line);border-radius:16px;padding:0 20px}
+details[open]{box-shadow:0 10px 26px #12344a12}
+summary{cursor:pointer;list-style:none;padding:18px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between;gap:16px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font:600 24px/1 Fredoka,sans-serif;color:var(--pur);transition:transform .2s}
+details[open] summary::after{transform:rotate(45deg)}
+details div{padding:0 0 18px;color:var(--mut)}
+details div p{margin:0 0 8px}
+details ol,details ul{margin:0;padding-left:20px}
+details li{margin:4px 0}
+kbd{font:600 13px Inter,sans-serif;background:#f1f5f9;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:1px 6px;color:var(--ink)}
+/* privacy */
+.priv{background:linear-gradient(180deg,#fff,var(--bg))}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.pcard{border-radius:20px;padding:24px;background:#fff;border:1px solid var(--line)}
+.pcard h3{font-size:20px;margin:10px 0 6px}
+.pcard p{margin:0;color:var(--mut);font-size:15.5px}
+.pcard .ic{font-size:28px}
+@media(max-width:860px){.pgrid{grid-template-columns:1fr}}
+/* final */
+.final{padding:0 0 84px}
+.band{border-radius:30px;padding:52px 40px;text-align:center;color:#fff;background:linear-gradient(135deg,var(--teal) 0,var(--sky) 45%,var(--pur) 100%);box-shadow:0 30px 60px #7c3aed30}
+.band h2{font-size:clamp(28px,3.4vw,40px);margin-bottom:10px}
+.band p{margin:0 0 26px;font-size:18px;opacity:.95}
+.band .btn.pri{background:#fff;color:var(--pur2);box-shadow:0 12px 26px #12344a30}
+footer{border-top:1px solid var(--line);background:#fff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:26px 0;color:var(--mut);font-size:14px}
+footer a{color:var(--mut);font-weight:600}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
 </head>
 <body>
-<div class="card">
-  <img src="icons/logo.svg" alt="">
-  <h1>ClassNest</h1>
-  <p>Opening ClassNest…</p>
-  <a class="go" href="https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec">Open ClassNest</a>
-  <p>Sign in with your school Google account if asked.</p>
-  <small>No school account? <a href="app.html">Use ClassNest on this device only</a> (nothing is saved online).</small>
+<header>
+ <div class="wrap">
+  <a class="brand" href="#top"><img src="icons/logo.svg" alt="">ClassNest</a>
+  <nav class="top" aria-label="Page">
+   <a href="#tour">Tour</a><a href="#features">Features</a><a href="#start">Get started</a><a href="#guide">How-to guide</a><a href="#privacy">Privacy</a>
+  </nav>
+  <a class="btn pri js-app" href="https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec">Sign in</a>
+ </div>
+</header>
+
+<main id="top">
+<div class="hero">
+ <div class="wrap">
+  <div>
+   <span class="pill"><b>FOR TEACHERS</b> Built for Singapore classrooms</span>
+   <h1>Your whole class, <em>in one happy place.</em></h1>
+   <p class="lead">ClassNest is the classroom app for points and rewards, seating plans, homework, checklists, worksheet notes and classroom tools. Students love the cards. Teachers love that it takes seconds.</p>
+   <div class="cta">
+    <a class="btn pri js-app" href="https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/></svg>Sign in with your MOE account</a>
+    <a class="btn sec" href="#tour">Take the tour</a>
+   </div>
+   <p class="fine">Uses your school Google account. Nothing to install, and it works on school laptops, iPads and phones.</p>
+   <label class="skip"><input type="checkbox" id="skipIntro"> Go straight to the app next time</label>
+  </div>
+  <div class="shots">
+   <div class="laptop"><div class="bar" aria-hidden="true"><i></i><i></i><i></i></div><img src="shots/class.jpg" width="1400" height="875" alt="The Class view: student cards with points, golden eggs and row points"></div>
+   <div class="phone"><img src="shots/phone.jpg" width="520" height="960" alt="ClassNest on a phone"></div>
+  </div>
+ </div>
 </div>
-<script>location.replace('https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec')</script>
+
+<div class="strip">
+ <div class="wrap">
+  <div><span style="background:#e6fbf8">⚡</span>Give points in one tap</div>
+  <div><span style="background:#f1ebff">👥</span>Share a class with co-teachers</div>
+  <div><span style="background:#fff5d6">🔒</span>Saved in your school Drive</div>
+  <div><span style="background:#ffe8f1">📱</span>Laptop, iPad and phone</div>
+ </div>
+</div>
+
+<section id="tour">
+ <div class="wrap">
+  <div class="sh"><span class="eyebrow">Tour</span><h2>See it in action</h2><p>Every part of your lesson, a tap away.</p></div>
+  <div class="tour">
+   <div class="ttabs" role="tablist" aria-label="App tour">
+    <button class="ttab" role="tab" aria-selected="true" data-img="shots/class.jpg" data-alt="The Class view with student cards and points"><b><span>🏆</span>Class points</b><p>Tap a name to give a card like "Helping others" or "On task". Points add up to golden eggs and reward spins for the whole class.</p></button>
+    <button class="ttab" role="tab" aria-selected="false" data-img="shots/seats.jpg" data-alt="The seating plan with tables and rows"><b><span>🪑</span>Seating plan</b><p>Drag students into tables, rows or columns. Give a card to a whole table or row, and see which row leads.</p></button>
+    <button class="ttab" role="tab" aria-selected="false" data-img="shots/tools.jpg" data-alt="Classroom tools: lucky draw, timer and more"><b><span>🎲</span>Classroom tools</b><p>Lucky draw, wheel picker, random groups, timer, stopwatch and a noise meter, all ready for the projector.</p></button>
+    <button class="ttab" role="tab" aria-selected="false" data-img="shots/reports.jpg" data-alt="Reports: overview of the week"><b><span>📊</span>Reports</b><p>See who hasn't been recognised yet, what's going well and how each row is doing. Export to Excel any time.</p></button>
+   </div>
+   <div class="tview" role="tabpanel"><img id="tourImg" src="shots/class.jpg" width="1400" height="875" alt="The Class view with student cards and points"></div>
+  </div>
+ </div>
+</section>
+
+<section id="features" style="background:#fff;border-block:1px solid var(--line)">
+ <div class="wrap">
+  <div class="sh"><span class="eyebrow">Features</span><h2>Everything you need, nothing you don't</h2><p>Designed with teachers, so the everyday things take seconds.</p></div>
+  <div class="grid">
+   <div class="feat"><div class="ic" style="background:#fff5d6">🥚</div><h3>Points and golden eggs</h3><p>Positive cards for each student and class points for the group. Every 10 class points hatches a golden egg, with bronze, silver and gold rewards.</p></div>
+   <div class="feat"><div class="ic" style="background:#e6fbf8">🪑</div><h3>Seating plans</h3><p>Tables, rows or columns, with a teacher's view and a students' view for the projector.</p></div>
+   <div class="feat"><div class="ic" style="background:#f1ebff">📚</div><h3>Homework tracking</h3><p>Set homework by subject, tick off who has handed it in, and see what's overdue at a glance.</p></div>
+   <div class="feat"><div class="ic" style="background:#e8f3ff">✅</div><h3>Checklists</h3><p>Forms, payments, consent slips: tick names off and download the list when you're done.</p></div>
+   <div class="feat"><div class="ic" style="background:#ffe8f1">✏️</div><h3>Notes on worksheets</h3><p>Import a PDF and write on it with a pen or Apple Pencil. Your notes stay on your own device.</p></div>
+   <div class="feat"><div class="ic" style="background:#eafbea">⏱️</div><h3>Classroom tools</h3><p>Timer, stopwatch, noise meter, lucky draw, wheel picker and random groups, made for the big screen.</p></div>
+   <div class="feat"><div class="ic" style="background:#f1ebff">👥</div><h3>Co-teaching</h3><p>Share a class with another teacher. Points you both give add up, and you can see who gave each one.</p></div>
+   <div class="feat"><div class="ic" style="background:#fff0e3">📊</div><h3>Reports and export</h3><p>Weekly overview, student reports and a points table. Download records as Excel-friendly files.</p></div>
+   <div class="feat"><div class="ic" style="background:#e6fbf8">📥</div><h3>Quick class set-up</h3><p>Upload your class list from Excel, or download our template with dropdowns for gender and class.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="start">
+ <div class="wrap">
+  <div class="sh"><span class="eyebrow">Get started</span><h2>Ready in five minutes</h2><p>No training needed. Here's all there is to it.</p></div>
+  <div class="steps">
+   <div class="step"><h3>Sign in</h3><p>Press <b>Sign in</b> and use your MOE Google account. Your classes are saved to your own folder.</p></div>
+   <div class="step"><h3>Add your class</h3><p>Open <b>Settings → Students</b> and upload your class list, or paste the names.</p></div>
+   <div class="step"><h3>Give your first card</h3><p>Tap a student's name and pick a card. Tick several names to reward a group at once.</p></div>
+   <div class="step"><h3>Invite a co-teacher</h3><p>In <b>Settings → Class</b>, add a colleague's school email to share the class.</p></div>
+  </div>
+ </div>
+</section>
+
+<section id="guide" style="background:#fff;border-block:1px solid var(--line)">
+ <div class="wrap">
+  <div class="sh"><span class="eyebrow">How-to guide</span><h2>Quick answers</h2><p>The most common questions from teachers.</p></div>
+  <div class="guide">
+   <details open><summary>How do I add my students?</summary><div>
+    <p>Open <b>Settings</b> (top right) and go to <b>Students</b>. Then choose one:</p>
+    <ul><li><b>Choose file:</b> pick your class list in Excel (.xlsx) or CSV. Students are added straight away, and you can press Undo.</li>
+    <li><b>Download Excel template:</b> get a ready-made sheet with dropdowns for Gender and Class, fill it in, then choose it.</li>
+    <li><b>Paste:</b> copy rows from Excel, or type one student per line, like <kbd>1 Aisha Tan G 4 RP</kbd>.</li></ul>
+    <p>Columns can be in any order: register no., name, gender and class. Only the name is needed.</p></div></details>
+   <details><summary>How do I give points?</summary><div>
+    <p>On the <b>Class</b> tab, tap a student's name and choose a card. To reward several students, tick their boxes first. For the whole class, press <b>+ Class points</b>.</p>
+    <p>Made a mistake? Open the student's history and undo it.</p></div></details>
+   <details><summary>What are golden eggs and rewards?</summary><div>
+    <p>Class points fill up a golden egg (10 points by default). Each egg unlocks a reward spin, and reaching 10, 25 and 50 eggs unlocks bronze, silver and gold rewards. You can change the goal and the rewards in <b>Settings → Class points &amp; eggs</b>.</p></div></details>
+   <details><summary>How do I set up the seating plan?</summary><div>
+    <p>Go to <b>Seats</b>, choose <b>Layout</b> for tables, rows or columns, then <b>Seating</b> to drag students into place. Use <b>Students' view</b> when showing it on the projector.</p></div></details>
+   <details><summary>How do I share a class with another teacher?</summary><div>
+    <p>Open <b>Settings → Class</b>, type your colleague's school email and start sharing. The class appears for them with 👥 in front of its name. Both of you can give points and edit students, and everything adds up.</p></div></details>
+   <details><summary>How do I show it on the projector?</summary><div>
+    <p>Press <b>Present</b> on any page to hide the menus and fill the screen. The Tools tab has a timer, noise meter and lucky draw that look great on a big screen.</p></div></details>
+   <details><summary>Can I use it on my iPad or phone?</summary><div>
+    <p>Yes. Open this page on your device and sign in. On an iPad or iPhone, tap Share, then <b>Add to Home Screen</b> to open it like an app.</p></div></details>
+   <details><summary>How do I back up my classes?</summary><div>
+    <p>Your classes save automatically to your folder in the school's Google Drive. For an extra copy, open <b>Settings → Backup and privacy</b> and download a backup file. Notes are kept on your device, so use <b>Back up notes</b> in Notes now and then.</p></div></details>
+   <details><summary>Something isn't working. What should I try?</summary><div>
+    <ol><li>Check you're signed in with your <b>MOE</b> account, not a personal Gmail.</li>
+    <li>Refresh the page.</li>
+    <li>If you see "No access", ask the person who set up ClassNest for your school.</li></ol></div></details>
+  </div>
+ </div>
+</section>
+
+<section id="privacy" class="priv">
+ <div class="wrap">
+  <div class="sh"><span class="eyebrow">Privacy</span><h2>Your class data stays in school</h2><p>Simple rules that keep students' information safe.</p></div>
+  <div class="pgrid">
+   <div class="pcard"><div class="ic">🏫</div><h3>Stored in the school's Drive</h3><p>Classes are saved in the school's Google Drive, in a folder only you can open. They don't go to any outside company.</p></div>
+   <div class="pcard"><div class="ic">🔑</div><h3>School accounts only</h3><p>Only staff signed in with a school account can open ClassNest, and each teacher sees only their own classes and the ones shared with them.</p></div>
+   <div class="pcard"><div class="ic">📱</div><h3>Notes stay on your device</h3><p>PDFs and the writing on them are never uploaded. They stay in the browser where you made them.</p></div>
+  </div>
+ </div>
+</section>
+
+<div class="final">
+ <div class="wrap">
+  <div class="band">
+   <h2>Ready for your next lesson?</h2>
+   <p>Sign in with your MOE account and set up your class in minutes.</p>
+   <a class="btn pri js-app" href="https://script.google.com/a/macros/moe.edu.sg/s/AKfycby4RDHqZtdNRkPf31wM26iNZKHgGHsbFT8_6cHYImyoY1aeaAnxEkvnkYPeOsNJBCzL/exec">Open ClassNest</a>
+  </div>
+ </div>
+</div>
+</main>
+
+<footer>
+ <div class="wrap">
+  <span>© 2027 Jasper Ang · ClassNest</span>
+  <span><a href="app.html">Use without signing in (saves on this device only)</a></span>
+ </div>
+</footer>
+
+<script>
+(function(){
+ var box=document.getElementById('skipIntro');
+ try{box.checked=localStorage.getItem('cn-skip-intro')==='1'}catch(e){}
+ box.addEventListener('change',function(){try{box.checked?localStorage.setItem('cn-skip-intro','1'):localStorage.removeItem('cn-skip-intro')}catch(e){}});
+ var tabs=[].slice.call(document.querySelectorAll('.ttab')),img=document.getElementById('tourImg');
+ function pick(t){tabs.forEach(function(x){x.setAttribute('aria-selected',x===t?'true':'false');x.tabIndex=x===t?0:-1});img.src=t.dataset.img;img.alt=t.dataset.alt}
+ tabs.forEach(function(t,i){t.addEventListener('click',function(){pick(t)});t.addEventListener('keydown',function(e){var d=e.key==='ArrowDown'||e.key==='ArrowRight'?1:e.key==='ArrowUp'||e.key==='ArrowLeft'?-1:0;if(d){e.preventDefault();var n=tabs[(i+d+tabs.length)%tabs.length];n.focus();pick(n)}})});
+ tabs.forEach(function(t){var im=new Image();im.src=t.dataset.img});
+})();
+</script>
 </body>
 </html>

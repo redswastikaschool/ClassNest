@@ -1,8 +1,8 @@
 # ClassNest
 
-Class points, seating plans, attendance, homework, checklists, notes and classroom tools for teachers.
+Class points, seating plans, homework, checklists, notes and classroom tools for teachers.
 
-**Teachers open `https://redswastikaschool.github.io/ClassNest/`**, which forwards them to the school's Apps Script web app. To change where it forwards, edit the link in `index.html` (it appears three times).
+**Teachers open `https://redswastikaschool.github.io/ClassNest/`**, the ClassNest front page: a short tour, features, a how-to guide and privacy notes, with **Sign in** buttons that open the school's Apps Script web app. Teachers can tick *Go straight to the app next time* to skip the page; add `?home` to the address to see it again. To change where Sign in goes, edit the `APP` link in `index.html` (it appears in the script and on each Sign in button). Screenshots are in `shots/`.
 
 ClassNest runs two ways from this repository:
 
@@ -22,7 +22,7 @@ A teacher can only ever reach their own folder: the folder is chosen from the si
 ### Sharing a class between teachers
 Co-teachers can work on the same class, and everyone's points add up.
 - **To share:** open the class, then **Settings → Class → Share this class**, enter a colleague's school email, and press **Share**. The class appears in their class list with 👥 in front of its name.
-- **What's shared:** students with their gender, register number and class, points, class points and golden eggs, attendance, homework, checklists, seating and cards. Notes stay personal. Two teachers can edit different students at the same time and both changes are kept.
+- **What's shared:** students with their gender, register number and class, points, class points and golden eggs, homework, checklists, seating and cards. Notes stay personal. Two teachers can edit different students at the same time and both changes are kept.
 - **Points add up:** awards are saved one by one, so if two teachers give points at the same moment, both count. An undo or deleted award stays deleted for everyone.
 - **Updates appear within about 20 seconds,** and straight away for the teacher who made the change. Each award remembers which teacher gave it (shown in the student's history).
 - **Who can do what:** any teacher in the class can add another teacher from the school. Only the teacher who shared it can remove someone or stop sharing. Others can leave it.
@@ -66,7 +66,7 @@ The Apps Script project loads ClassNest from this repository's `app.html`.
 
 ## The offline version: where the data is kept
 Everything stays inside the app, on the device and browser where it's used. Nothing is sent to a server or shared with anyone else.
-That includes classes, students, points, attendance, homework, checklists, Notes PDFs and the writing on them.
+That includes classes, students, points, homework, checklists, Notes PDFs and the writing on them.
 
 Because of this:
 - **Each device has its own copy.** A class set up on a laptop doesn't appear on an iPad automatically.
