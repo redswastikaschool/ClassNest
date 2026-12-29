@@ -3,3 +3,7 @@ node_modules/
 *.log
 .firebase/
 service-account*.json
+# Apps Script build output and credentials
+apps-script/index.html
+.clasp.json
+.clasprc.json

@@ -10,6 +10,37 @@
 <meta name="apple-mobile-web-app-title" content="ClassNest">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#19D3C5">
+<script>
+/* ClassNest account layer for Google Apps Script. Active only when the page is served by Apps Script. */
+(()=>{if(window.claude||!/(^|\.)googleusercontent\.com$/.test(location.hostname))return;
+ const ready=new Promise(r=>{const t=()=>window.google&&google.script&&google.script.run?r():setTimeout(t,30);t()});
+ const call=(fn,...a)=>ready.then(()=>new Promise((res,rej)=>google.script.run.withSuccessHandler(res).withFailureHandler(rej)[fn](...a)));
+ const keyOf=p=>{const m=String(p).match(/^data\/users\/[^/]+\/(.+)$/);if(!m)throw new Error('BAD_PATH');return m[1].replace(/[^A-Za-z0-9_.-]/g,'_')};
+ const toB64=blob=>new Promise((res,rej)=>{const f=new FileReader();f.onload=()=>res(String(f.result).split(',')[1]||'');f.onerror=rej;f.readAsDataURL(blob)});
+ const fromB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
+ const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');
+ let who=null;
+ const whoP=call('apiWho').then(w=>{
+   let last=null;try{last=localStorage.getItem('cn-uid')}catch(e){}
+   if(last&&last!==w.email){try{localStorage.removeItem('classnest');localStorage.removeItem('classcrew');localStorage.setItem('cn-uid',w.email)}catch(e){}try{indexedDB.deleteDatabase('classnest')}catch(e){}location.reload();return new Promise(()=>{})}
+   try{localStorage.setItem('cn-uid',w.email)}catch(e){}who=w;return w},
+  e=>{const show=()=>{const d=document.createElement('div');d.id='cnGasErr';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#19D3C5,#38bdf8 55%,#818cf8);font:16px/1.5 Inter,Nunito,system-ui,sans-serif;color:#0f172a';
+   d.innerHTML='<div style="width:min(440px,100%);background:#fff;border-radius:24px;box-shadow:0 24px 60px #0f172a40;padding:26px;text-align:center"><h1 style="font:900 28px/1.1 \'Baloo 2\',Nunito,sans-serif;color:#4f46e5;margin:0 0 8px">ClassNest</h1><p style="margin:0;font-weight:600;color:#475569">'+(/NO_USER/.test(String(e&&e.message||e))?'Please sign in with your school Google account, then reload this page.':'ClassNest couldn\u2019t reach your saved classes. Check the internet connection and reload the page.')+'</p></div>';document.body.appendChild(d)};document.body?show():addEventListener('DOMContentLoaded',show);return new Promise(()=>{})});
+ let note;function toast(html){if(!document.body)return;note&&note.remove();note=document.createElement('div');note.setAttribute('role','status');note.style.cssText='position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:min(520px,92vw);background:#0f172a;color:#fff;border-radius:14px;padding:10px 16px;font:600 14px/1.4 Inter,Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0f172a55';note.innerHTML=html;document.body.appendChild(note);setTimeout(()=>note&&note.remove(),9000)}
+ const PART=3*1024*1024;
+ const api={
+  user:async()=>{const w=await whoP;return{id:async()=>'me',email:w.email}},
+  db:async()=>{await whoP;return{doc:p=>{const k=keyOf(p);return{get:async()=>{const t=await call('apiGet',k);return t?JSON.parse(t):null},set:o=>call('apiSet',k,JSON.stringify(o)),delete:()=>call('apiDel',k)}}}},
+  assets:async()=>{await whoP;return{
+   upload:async blob=>{const id='b'+rid(),n=Math.max(1,Math.ceil(blob.size/PART));for(let i=0;i<n;i++)await call('apiSet','blob_'+id+'_'+i,await toB64(blob.slice(i*PART,(i+1)*PART)));await call('apiSet','blob_'+id,JSON.stringify({n,size:blob.size,type:blob.type||'application/pdf'}));return{id,url:''}},
+   get:async id=>{const m=await call('apiGet','blob_'+id);if(!m)return null;const {n,size}=JSON.parse(m),out=new Uint8Array(size);let o=0;for(let i=0;i<n;i++){const b=await call('apiGet','blob_'+id+'_'+i);if(!b)return null;const u=fromB64(b);out.set(u,o);o+=u.length}return out},
+   delete:async id=>{const m=await call('apiGet','blob_'+id);const n=m?JSON.parse(m).n:0;for(let i=0;i<n;i++)await call('apiDel','blob_'+id+'_'+i);await call('apiDel','blob_'+id)}}},
+  downloads:async()=>{await whoP;return{save:async({filename,data})=>{const blob=data instanceof Blob?data:new Blob([data]);const r=await call('apiSaveFile',filename,await toB64(blob),blob.type||'application/octet-stream');
+   toast(`Saved <b>${String(r.name).replace(/[&<>"']/g,'')}</b> to Google Drive. <a href="${r.folderUrl}" target="_blank" rel="noopener" style="color:#a5f3fc">Open folder</a>`);return true}}}};
+ window.claude={use:n=>api[n]?api[n]():Promise.resolve(null)};
+ window.cnAccount=()=>who?`<div class="privacy" style="background:light-dark(#f3efff,#221c38);border-color:light-dark(#ddd2ff,#3b2f66)"><h4>Account</h4><p style="margin:0;font-size:14px">Signed in as <b>${String(who.email).replace(/[&<>"']/g,'')}</b> with your school Google account. Your classes, notes and PDFs are saved in the school's ClassNest Drive, in a folder only you can use. Backups and spreadsheets you save appear in Google Drive under <b>Shared with me → Backups and exports</b>.</p></div>`:'';
+})();
+</script>
 <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -2503,7 +2534,7 @@ function settingsSheet(tabk){if(typeof tabk=='string')setTab=tabk;tmpAvt=C().avT
  </section>
  <section class="stp" data-p="data" ${setTab=='data'?'':'hidden'}>
   <h3 style="margin:4px 0">Backup, restore and privacy</h3>
-  <p class="note">${docRef?(window.cnAccount?'Your classes and boards are saved to your account. Notes PDFs stay on this device, so download a backup regularly, for example into a folder your BeeStation syncs.':'Your classes, boards and notes are saved to your account. A backup file is still a good safety copy.'):'Everything is saved in this browser on this device only. Make a backup now and then, especially before clearing browser data or changing devices.'}</p>
+  <p class="note">${docRef?'Your classes, notes and PDFs are saved to your account. A backup file is still a good safety copy.':'Everything is saved in this browser on this device only. Make a backup now and then, especially before clearing browser data or changing devices.'}</p>
   <div class="row"><button class="pri" data-act="bkSave">Download backup</button><label style="display:inline-flex;align-items:center;min-height:38px;padding:0 14px;border-radius:12px;background:var(--panel);font-weight:800;box-shadow:0 1px 0 var(--line),0 0 0 1.5px var(--line);cursor:pointer">Restore from backup<input type="file" id="bkFile" accept=".json,application/json" hidden></label></div>
   <p class="note" id="bkMsg">The backup includes all classes, students, points, homework, checklists, and your Notes library with its PDFs and writing.</p>
   ${abCard()}${window.cnAccount?window.cnAccount():''}<div class="privacy"><h4>Student privacy</h4><ul><li>${docRef?'Class data is stored in your own account and is not shared with other users.':'Class data stays in this browser on this device. Nothing is sent to anyone else.'}</li><li>No ads, and no tracking of students.</li><li>Keep only what you need: first names are enough. Delete a class from Settings → Class at the end of the year.</li><li>The noise meter listens on this device only and never records.</li><li>Check your school\'s data protection rules (in Singapore, the PDPA) before adding student details.</li></ul></div>
@@ -2533,14 +2564,14 @@ async function abPerm(h,ask){const o={mode:'readwrite'};try{if(await h.queryPerm
 async function abChoose(){try{const h=await window.showDirectoryPicker({id:'classnest-backup',mode:'readwrite',startIn:'documents'});await iput('kv','bkdir',h);S.abOn=true;save();await bkSave(h);settingsSheet('data')}catch(e){if(e&&e.name!='AbortError'){const a=$('#abMsg');a&&(a.textContent="Couldn't use that folder: "+(e.message||e))}}}
 async function abRun(ask){const h=await abDir();if(!h)return false;if(!(await abPerm(h,ask)))return false;return bkSave(h)}
 const abDue=()=>new Date(abLast()).toDateString()!=new Date().toDateString();
-async function abAuto(){if(!S.abOn||!abOK||!abDue())return abBar();const h=await abDir();if(h&&await abPerm(h,false))await bkSave(h);abBar()}
+async function abAuto(){if(window.cnAccount)return;if(!S.abOn||!abOK||!abDue())return abBar();const h=await abDir();if(h&&await abPerm(h,false))await bkSave(h);abBar()}
 async function abBar(){let el=document.getElementById('abBar');const days=abLast()?Math.floor((Date.now()-abLast())/864e5):null;
  let html='';
  if(S.abOn&&abOK&&abDue()){const h=await abDir();if(h&&!(await abPerm(h,false)))html=`<span>Today's backup is waiting.</span><button data-act="abNow">Back up now</button>`}
  else if(!(S.abOn&&abOK)&&!S.abSnooze&&(days==null?((NS&&NS.lib&&NS.lib.docs&&NS.lib.docs.length)||(C().log||[]).length>20):days>=7))html=`<span>${days==null?'You haven\u2019t made a backup yet.':`Last backup ${days} days ago.`}</span><button data-act="bkSave">Download backup</button><button class="ghost" data-act="abSnooze" aria-label="Hide for now">\u2715</button>`;
  if(!html){el&&el.remove();return}
  if(!el){el=document.createElement('div');el.id='abBar';el.setAttribute('role','status');document.body.appendChild(el)}el.innerHTML=html}
-function abCard(){const on=S.abOn&&abOK,last=abLast();
+function abCard(){if(window.cnAccount)return '';const on=S.abOn&&abOK,last=abLast();
  if(!abOK)return `<div class="privacy abcard"><h4>Automatic backup</h4><p class="note" style="margin:0">Automatic backups to a folder work in Chrome or Edge on a computer. Here, ClassNest reminds you weekly to download a backup. Save it into the folder your BeeStation app syncs.</p></div>`;
  return `<div class="privacy abcard"><h4>Automatic backup</h4><p style="margin:0 0 8px;font-size:14px">Once a day, ClassNest saves a backup file into a folder you choose and keeps the latest ${AB_KEEP}. Choose the folder your BeeStation app syncs and every backup also lands on your BeeStation.</p>
  <div class="row" style="margin:0">${on?`<button class="pri" data-act="abNow">Back up now</button><button data-act="abChoose">Change folder</button><button class="ghost" data-act="abOff">Turn off</button>`:`<button class="pri" data-act="abChoose">Choose backup folder</button>`}</div>
