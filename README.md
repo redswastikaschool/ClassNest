@@ -84,3 +84,5 @@ The site is then live at `https://redswastikaschool.github.io/ClassNest/`, and e
 ## Adding students
 
 In **Settings → Students**, choose your class list file (Excel .xlsx or CSV) or paste rows copied from Excel or Google Sheets. Columns can be in any order (name, register no., gender, class) and extra columns are ignored. You see a preview first; students already in the list get their details updated instead of being added twice. Then press **Save changes**.
+
+**Download Excel template (with dropdowns)** gives an .xlsx already filled with the class's students, with dropdowns for Gender (Boy/Girl) and Class (from the class's level, or type your own). Fill it in and choose it again to update everyone at once. CSV files are plain text, so they can't have dropdowns. In the Apps Script version the template is saved to your Backups and exports folder in Google Drive.
