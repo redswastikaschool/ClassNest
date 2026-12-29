@@ -7,9 +7,12 @@
 const ROOT_NAME = 'ClassNest data';
 const EXPORTS_NAME = 'Backups and exports';
 
-/* ClassNest itself is loaded from GitHub, so every push to the repository goes live by itself.
-   It's cached for 10 minutes, and the last good copy is kept in Drive in case GitHub can't be reached.
-   Open the web app address with ?refresh=1 at the end to load a new version straight away. */
+/* Where the app comes from:
+   1. If this project has an HTML file named "index", ClassNest is served from it. Updates then mean pasting
+      a new index.html into that file and deploying a new version.
+   2. Otherwise it's loaded from GitHub, so every push to the repository goes live by itself. That copy is
+      cached for 10 minutes, and the last good copy is kept in Drive in case GitHub can't be reached.
+      Open the web app address with ?refresh=1 at the end to load a new version straight away. */
 const APP_URL = 'https://raw.githubusercontent.com/redswastikaschool/ClassNest/main/index.html';
 const CACHE_SECONDS = 600, PART = 80000;
 
@@ -22,7 +25,15 @@ function doGet(e) {
   return out;
 }
 
+function strip_(html) {
+  // Apps Script can't serve the icon, thumbnail or install files by relative path
+  return html.replace(/<link[^>]+href="(?:icons\/[^"]*|manifest\.webmanifest|thumb\.png)"[^>]*>\s*/g, '');
+}
+
 function appHtml_(force) {
+  let own = null;
+  try { own = HtmlService.createHtmlOutputFromFile('index').getContent(); } catch (err) {}
+  if (own && own.indexOf('<html') >= 0) return strip_(own);
   const c = CacheService.getScriptCache();
   if (!force) {
     const n = Number(c.get('APP_N')) || 0;
@@ -39,8 +50,7 @@ function appHtml_(force) {
     if (r.getResponseCode() === 200) html = r.getContentText('UTF-8');
   } catch (err) {}
   if (html && html.indexOf('<html') >= 0) {
-    // Apps Script can't serve the icon, thumbnail or install files by relative path
-    html = html.replace(/<link[^>]+href="(?:icons\/[^"]*|manifest\.webmanifest|thumb\.png)"[^>]*>\s*/g, '');
+    html = strip_(html);
     saveCopy_(html);
   } else {
     html = loadCopy_();

@@ -39,7 +39,16 @@ Nothing needs installing. Use a school Google account that will stay with the sc
    - **Deploy**, then approve the permission screen. It asks for Drive (to save teachers' data) and to connect to an external service (to load ClassNest from GitHub).
 6. Copy the **Web app URL**. That's the address to give teachers.
 
-### How updates work
+### Optional: keep the app inside Apps Script instead of loading it from GitHub
+1. In the Apps Script editor, click **+** next to *Files* → **HTML**, and name it `index` (Apps Script adds `.html`).
+2. Delete what's in it and paste in the whole of `index.html` from this repository. Click **Save**.
+3. **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy.**
+
+From then on ClassNest is served from that file and doesn't contact GitHub, so the repository could be made private.
+Updates are no longer automatic: paste the new `index.html` into the `index` file and deploy a new version each time.
+To go back to automatic updates from GitHub, delete the `index` file and deploy a new version.
+
+### How updates work (when there's no index file in the project)
 The Apps Script project loads ClassNest from this repository's `index.html`.
 - **Every change pushed to `main` goes live by itself within about 10 minutes.** No redeploying.
 - To see a change straight away, open the web app address with `?refresh=1` added to the end.
