@@ -152,7 +152,10 @@ function file_(email, name, create) {
 function apiWho() {
   const email = me_();
   userFolder_(email);
-  return { email: email, name: email.split('@')[0] };
+  var url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) {}
+  var name = email.split('@')[0].split(/[_.]/).filter(String).map(function (w) { return w.charAt(0).toUpperCase() + w.slice(1); }).join(' ');
+  return { email: email, name: name, url: url };
 }
 function apiGet(k) {
   const email = me_(), f = file_(email, key_(k), false);

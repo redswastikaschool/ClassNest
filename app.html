@@ -21,10 +21,10 @@
  const fromB64=b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u};
  const rid=()=>(crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)).replace(/[^A-Za-z0-9-]/g,'');
  let who=null;
- const whoP=call('apiWho').then(w=>{
+ const whoP=window.cnWhoP=call('apiWho').then(w=>{
    let last=null;try{last=localStorage.getItem('cn-uid')}catch(e){}
    if(last&&last!==w.email){try{localStorage.removeItem('classnest');localStorage.removeItem('classcrew');localStorage.setItem('cn-uid',w.email)}catch(e){}try{indexedDB.deleteDatabase('classnest')}catch(e){}location.reload();return new Promise(()=>{})}
-   try{localStorage.setItem('cn-uid',w.email)}catch(e){}who=w;return w},
+   try{localStorage.setItem('cn-uid',w.email)}catch(e){}who=w;window.cnWho=w;return w},
   e=>{const show=()=>{const d=document.createElement('div');d.id='cnGasErr';d.setAttribute('role','alert');d.style.cssText='position:fixed;inset:0;z-index:999;display:grid;place-items:center;padding:20px;background:linear-gradient(135deg,#19D3C5,#38bdf8 55%,#818cf8);font:16px/1.5 Inter,Nunito,system-ui,sans-serif;color:#0f172a';
    d.innerHTML='<div style="width:min(440px,100%);background:#fff;border-radius:24px;box-shadow:0 24px 60px #0f172a40;padding:26px;text-align:center"><h1 style="font:900 28px/1.1 \'Baloo 2\',Nunito,sans-serif;color:#4f46e5;margin:0 0 8px">ClassNest</h1><p style="margin:0;font-weight:600;color:#475569">'+(/NO_USER/.test(String(e&&e.message||e))?'Please sign in with your school Google account, then reload this page.':'ClassNest couldn\u2019t reach your saved classes. Check the internet connection and reload the page.')+'</p></div>';document.body.appendChild(d)};document.body?show():addEventListener('DOMContentLoaded',show);return new Promise(()=>{})});
  let note;function toast(html){if(!document.body)return;note&&note.remove();note=document.createElement('div');note.setAttribute('role','status');note.style.cssText='position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:90;max-width:min(520px,92vw);background:#0f172a;color:#fff;border-radius:14px;padding:10px 16px;font:600 14px/1.4 Inter,Nunito,system-ui,sans-serif;box-shadow:0 10px 30px #0f172a55';note.innerHTML=html;document.body.appendChild(note);setTimeout(()=>note&&note.remove(),9000)}
@@ -325,6 +325,28 @@ textarea{font:inherit;font-size:16px;border:2px solid var(--line);border-radius:
 .stp[hidden]{display:none}
 .savebar{position:sticky;bottom:-28px;margin:16px -18px -28px;padding:12px 18px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;flex-wrap:wrap;z-index:2}
 .addw{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr))}
+#cnWel{position:fixed;inset:0;z-index:2000;overflow:auto;background:radial-gradient(900px 500px at 90% -10%,#c7f5f0,transparent 60%),radial-gradient(800px 500px at -10% 30%,#efe6ff,transparent 55%),#f5fbfd;font-family:Inter,Nunito,system-ui,sans-serif;color:#12344A;transition:opacity .25s}
+#cnWel.out{opacity:0}
+.welin{min-height:100%;width:min(1120px,100% - 40px);margin:0 auto;display:grid;grid-template-columns:1.15fr .85fr;gap:48px;align-items:center;padding:40px 0}
+.welbrand{display:flex;align-items:center;gap:12px;margin-bottom:22px}.wellogo{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;background:#fff;box-shadow:0 6px 16px #12344a1f}.wellogo svg{width:44px;height:44px}
+.welbrand b{display:block;font:700 22px Fredoka,Baloo 2,Nunito,sans-serif}.welbrand small{color:#557085;font-size:14px}
+.welhero h1{font:700 clamp(30px,4vw,46px)/1.12 Fredoka,Baloo 2,Nunito,sans-serif;margin:0 0 10px}
+.welhero p{font-size:18px;color:#557085;margin:0 0 22px}
+.welart{width:100%;border-radius:24px;box-shadow:0 24px 60px #12344a2a}
+.welfall{display:flex;justify-content:center;padding:10px 0}.welfall span{width:21%;margin:0 -2%;transform:rotate(calc((var(--i) - 2)*5deg)) translateY(calc(var(--i)*(4 - var(--i))*-6px));filter:drop-shadow(0 10px 16px #12344a26)}
+.welcard{background:#fff;border-radius:24px;padding:30px;box-shadow:0 24px 60px #12344a1f,0 0 0 1px #12344a10}
+.welcard h2{font:700 28px Fredoka,Baloo 2,Nunito,sans-serif;margin:0}.welsoft{color:#557085;margin:4px 0 18px}
+.welwho{display:flex;align-items:center;gap:12px;border:1px solid #e3ecf2;border-radius:16px;padding:14px;margin-bottom:18px}
+.welwho i{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(135deg,#7C3AED,#9b5cff);color:#fff;font:700 17px Inter,sans-serif;font-style:normal;flex:none}
+.welwho b{display:block;font-size:17px}.welwho small{color:#557085;word-break:break-all}
+.welgo{width:100%;min-height:54px;font-size:18px;border-radius:16px}
+.welchk{display:flex;align-items:center;gap:8px;margin:14px 0 6px;font-size:15px;color:#557085}.welchk input{width:18px;height:18px;accent-color:#7C3AED}
+.welsw{font-size:14px;color:#6d28d9;font-weight:600}
+.weltips{margin:20px 0 0;padding:16px 0 0;border-top:1px solid #e3ecf2;list-style:none;display:grid;gap:8px;font-size:14px;color:#557085}.weltips b{color:#12344A}
+@media(max-width:820px){.welin{grid-template-columns:1fr;gap:22px;padding:22px 0}.welhero p{display:none}.welart,.welfall{max-width:440px;margin:0 auto}}
+@media(prefers-color-scheme:dark){#cnWel{background:#0f1d2a;color:#e7f0f6}.welcard{background:#172736}.welhero p,.welsoft,.welwho small,.welchk,.weltips,.welbrand small{color:#9fb4c4}.welwho,.weltips{border-color:#2a3d4f}.weltips b{color:#e7f0f6}}
+.artimg{display:block;width:min(240px,60%);height:auto;margin:0 auto 10px}
+.toolart{width:26px;height:26px;object-fit:contain;margin-right:6px;vertical-align:middle}
 .impok{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;padding:10px 12px;border-radius:12px;background:#e7f8ef;border:1px solid #b6e8cc;color:#0a6b47;font-weight:800}.impok button{min-height:34px;padding:0 14px}
 .impt{overflow:auto;border:1px solid var(--line);border-radius:12px;background:#fff}.impt table{width:100%;border-collapse:collapse;font-size:14px}.impt th{text-align:left;font-size:12px;color:var(--mut,#5b6b7a);background:var(--bg);padding:6px 10px}.impt td{padding:6px 10px;border-top:1px solid var(--line)}.impu{font-size:11px;font-weight:800;color:#6d28d9;background:#efe7ff;border-radius:6px;padding:1px 6px}.impc{margin-top:10px;border:2px solid #c9b6ff}
 .photo{display:flex;align-items:center;justify-content:center;min-height:52px;border:2px dashed var(--line);border-radius:12px;font-weight:800;cursor:pointer;background:var(--bg)}
@@ -2144,7 +2166,7 @@ document.addEventListener('click',e=>{const t=e.target.closest&&e.target.closest
 const GPAL=['#14B8A6','#8B5CF6','#F97316','#EC4899','#3B82F6','#22C55E','#EAB308','#EF4444'];
 function gBand(i,col){const c=col||GPAL[i%GPAL.length],n=parseInt(c.slice(1),16),m=k=>'#'+[n>>16,n>>8&255,n&255].map(v=>Math.round(v+(255-v)*k).toString(16).padStart(2,'0')).join('');return `style="--gc:${c};--gb:${m(.72)};--gb2:${m(.9)}"`}
 function viewClass(){const c=C(),a={};multi=false;
- if(!c.students.length)return `<div class="empty"><h2>No students yet</h2><p>Add your class list in Settings.</p><button class="pri" data-act="settings">Add students</button></div>`;
+ if(!c.students.length)return `<div class="empty">${art('e-students')}<h2>No students yet</h2><p>Add your class list in Settings.</p><button class="pri" data-act="settings">Add students</button></div>`;
  const nono=!c.students.some(s=>s.no)?' nono':'',st=clsSorted(c),ids=new Set(c.students.map(s=>s.id));[...sel].forEach(x=>ids.has(x)||sel.delete(x));
  let body;
  if((c.listSort||'no')=='row'){const R=seatRows(c),seen=new Set(),num=s=>{const n=parseInt(s.no);return isNaN(n)?1e9:n},G=R.map(r=>({k:r.k,label:r.label,s:r.ids.map(id=>{seen.add(id);return c.students.find(x=>x.id==id)}).filter(Boolean)}));
@@ -2241,6 +2263,28 @@ function nzLoop(now){if(!NZ.on)return;if(tab!='tools'||tool!='noise'){nzStop();r
  NZ.raf=requestAnimationFrame(nzLoop)}
 document.addEventListener('input',e=>{if(e.target.id=='nzLimR'){const z=nzS();z.lim=+e.target.value;const m=$('#nzLim');m&&(m.style.left=z.lim+'%');const n=$('#nzLimN');n&&(n.textContent=z.lim);save()}});
 document.addEventListener('change',e=>{if(e.target.id=='nzChirp'){nzS().chirp=e.target.checked;save()}});
+/* --- Pictures made for ClassNest. Each slot is a data: URL; an empty slot simply shows nothing (or the fallback). --- */
+const ART={hero:'',
+ 't-draw':'','t-wheel':'','t-match':'','t-timer':'','t-watch':'','t-noise':'',
+ 'e-students':'','e-homework':'','e-checklist':'','e-notes':'','e-seats':''};
+const art=(k,cls,alt)=>ART[k]?`<img class="${cls||'artimg'}" src="${ART[k]}" alt="${esc(alt||'')}">`:'';
+/* Welcome screen after signing in (school version), like a real app's start page */
+function cnName(w){const n=(w&&w.name)||'';if(/\s/.test(n))return n;return String((w&&w.email)||'').split('@')[0].split(/[_.]/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(' ')}
+function cnWelcome(w){let skip=false;try{skip=localStorage.getItem('cn-welcome-skip')==='1'}catch(e){}if(skip||!w||document.getElementById('cnWel'))return;
+ const name=cnName(w),ini=name.split(' ').map(x=>x[0]).join('').slice(0,2).toUpperCase(),url=w.url||'';
+ const pic=ART.hero?`<img class="welart" src="${ART.hero}" alt="A teacher giving a card to a happy pupil">`:`<div class="welfall" aria-hidden="true">${[3,46,20,57,9].map((k,i)=>`<span style="--i:${i}"><img src="${HOODI[k]}" alt=""></span>`).join('')}</div>`;
+ const d=document.createElement('div');d.id='cnWel';d.setAttribute('role','dialog');d.setAttribute('aria-modal','true');d.setAttribute('aria-labelledby','welT');
+ d.innerHTML=`<div class="welin"><div class="welhero"><div class="welbrand"><span class="wellogo">${($('.brand svg')||{}).outerHTML||''}</span><div><b>ClassNest</b><small>Classroom app for teachers</small></div></div>
+  <h1>Your whole class, in one happy place</h1><p>Points and rewards, seating plans, homework, checklists, notes and classroom tools.</p>${pic}</div>
+  <div class="welcard"><h2 id="welT">Welcome</h2><p class="welsoft">You're signed in with your MOE account.</p>
+  <div class="welwho"><i aria-hidden="true">${esc(ini)}</i><div><b>${esc(name)}</b><small>${esc(w.email)}</small></div></div>
+  <button class="pri welgo" id="welGo">Continue</button>
+  <label class="welchk"><input type="checkbox" id="welSkip"> Skip this page next time</label>
+  ${url?`<a class="welsw" href="https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(url)}" target="_top">Use a different account</a>`:''}
+  <ul class="weltips"><li><b>New here?</b> Open Settings, then Students, and upload your class list.</li><li><b>Co-teaching?</b> Share a class in Settings, then Class. Points add up.</li></ul></div></div>`;
+ document.body.appendChild(d);document.body.style.overflow='hidden';const go=$('#welGo');go.focus();
+ go.onclick=()=>{try{$('#welSkip').checked?localStorage.setItem('cn-welcome-skip','1'):localStorage.removeItem('cn-welcome-skip')}catch(e){}d.classList.add('out');document.body.style.overflow='';setTimeout(()=>d.remove(),250)}}
+if(window.cnWhoP)window.cnWhoP.then(w=>w&&cnWelcome(w),()=>{});
 let tool='draw',drawOut='',matchSize=2,matchOut='',wheelRot=0;
 function viewTools(){const T=[['draw','Lucky draw'],['wheel','Wheel picker'],['match','Random matchup'],['timer','Timer'],['watch','Stopwatch'],['noise','Noise meter']];
  if(tool=='board')tool='timer';let inner='';const names=C().students.map(s=>s.name);
@@ -2293,7 +2337,7 @@ function viewTools(){const T=[['draw','Lucky draw'],['wheel','Wheel picker'],['m
  </div>
  <div class="bstage" id="bstage"><div class="bpaper bg-${B.bg}" id="bpaper"><canvas id="board"></canvas></div></div>
  <div class="bfoot"><label class="dopt" style="color:var(--mute)"><input type="checkbox" id="bFinger" ${S.bFinger!==false?'checked':''}> Draw with finger too</label><span class="note" id="bMsg" style="margin:0">${bPenSeen?'Apple Pencil detected: only the Pencil draws, so your palm can rest on the screen.':'With an Apple Pencil, palm rejection turns on by itself.'}</span></div></div>`}
- return `<div class="tools">${T.map(([k,n])=>`<button data-tool="${k}" aria-pressed="${tool==k}">${n}</button>`).join('')}</div>${inner}`}
+ return `<div class="tools">${T.map(([k,n])=>`<button data-tool="${k}" aria-pressed="${tool==k}">${art('t-'+k,'toolart')}${n}</button>`).join('')}</div>${inner}`}
 const CKS={M:'Missing',S:'Submitted',L:'Late',E:'Excused',P:'Not due yet'},CKN={M:'S',S:'L',L:'E',E:'M'};
 let ckFilter='all',ckView='one',ckSort='col',ckGroup='subj',ckShow='open';
 const SUBJ=['English','Maths','Science','Mother Tongue','Social Studies','Art','Music','PE','General'];
@@ -2301,7 +2345,7 @@ const subjOf=k=>k.subj||'General';
 function ckCount(c,k){const n={M:0,S:0,L:0,E:0};c.students.forEach(s=>n[k.st[s.id]||'M']++);return n}
 function viewCk(){const c=C();c.checks=c.checks||[];
  const tpl=['Workbook','Activity book','Worksheet','Assessment book','SLS assignment','Spelling','Composition','Corrections','Signed test paper','Consent form','Reply slip','Reading record'];
- if(!c.checks.length)return `<div class="row"><h2>Checklist</h2><button class="pri" data-act="ckNew">+ New checklist</button></div><div class="empty"><h2>Track homework and hand-ins</h2><p>Create a checklist, then tap each student as their work comes in.</p><div class="row" style="justify-content:center">${tpl.map(t=>`<button data-ckq="${t}">${t}</button>`).join('')}</div></div>`;
+ if(!c.checks.length)return `<div class="row"><h2>Checklist</h2><button class="pri" data-act="ckNew">+ New checklist</button></div><div class="empty">${art('e-checklist')}<h2>Track homework and hand-ins</h2><p>Create a checklist, then tap each student as their work comes in.</p><div class="row" style="justify-content:center">${tpl.map(t=>`<button data-ckq="${t}">${t}</button>`).join('')}</div></div>`;
  const td=today(),wkEnd=(()=>{const d=new Date();d.setDate(d.getDate()+(7-((d.getDay()+6)%7)));return d.toISOString().slice(0,10)})();
  const isDone=x=>ckCount(c,x).M==0;
  if(ckShow!='arch')ckShow='open';const nArch=c.checks.filter(x=>x.arch).length;
@@ -2355,7 +2399,7 @@ function hwSections(c,board){const t=today(),wkEnd=isoAdd(schoolMon(t),6),I=hwIt
   over=board?[]:I.filter(k=>k.due&&k.due<t&&ckCount(c,k).M>0&&(k.set||'')!=t);
  const sec=(title,sub,arr)=>arr.length?`<div class="hwsec"><h3>${title}</h3><span>${sub}</span></div><div class="hwcards">${arr.map(k=>hwCard(c,k,board)).join('')}</div>`:'';
  const out=sec('Given today',wkday(t),given)+sec('Due today','Bring it in today',dueT)+sec(new Date(t+'T12:00').getDay()%6==0?'Coming up next week':'Coming up this week','Until '+wkday(wkEnd),soon)+sec('Still missing work','Past due with students missing',over);
- return out||`<div class="empty"><h2>${board?'🎉 ':''}No homework this week</h2>${board?'':'<p>Tap "+ Add homework" to set some.</p>'}</div>`}
+ return out||`<div class="empty">${art('e-homework')}<h2>${board?'🎉 ':''}No homework this week</h2>${board?'':'<p>Tap "+ Add homework" to set some.</p>'}</div>`}
 function viewHwk(){const c=C(),t=today();
  const head=`<div class="row"><h2>Homework</h2><span class="seg" role="group" aria-label="View">${[['today','Today'],['week','Week']].map(([k,n])=>`<button data-hwmode="${k}" aria-pressed="${hwMode==k}">${n}</button>`).join('')}</span><button class="fullbtn" data-act="hwBoard"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg> Show to class</button><button class="pri" data-act="hwAdd">+ Add homework</button></div>
  <p class="note" style="margin-top:-4px">Homework added here is also added to the Checklist tab, so you can tick off who has handed it in.</p>`;
@@ -3495,7 +3539,7 @@ function viewNotes(){if(!NS.lib){nsInit().then(()=>{if(tab=='nt')render()});retu
   <div class="nlay"><nav class="nfold" aria-label="Folders">${folders.map(([id,n,c])=>`<button data-nf="${id}" aria-pressed="${nbF==id}">${['all','recent','star'].includes(id)?'':`<i style="background:${scol(n)}"></i>`}<span>${esc(n)}</span><small>${c}</small></button>`).join('')}<button data-n="newfold" class="ghost">+ Folder</button>
    ${cur&&cur.id!='gen'?`<div class="nfact"><button class="ghost" data-n="renfold">Rename</button><button class="ghost" data-n="delfold" style="color:var(--tom)">Delete</button></div>`:''}</nav>
   <div>${nbSel?`<div class="nselbar" role="toolbar" aria-label="Selected notes"><b>${nbSel.size} selected</b><button data-n="nselall" data-ids="${docs.map(d=>d.id).join(',')}">${docs.length&&docs.every(d=>nbSel.has(d.id))?'Clear all':'Select all'}</button><span class="nselmv">Move to ${folderSelect('nbMv',nbF!='all'&&nbF!='recent'&&nbF!='star'?nbF:'gen')}<button data-n="nselmove" ${nbSel.size?'':'disabled'}>Move</button></span><button class="neg" data-n="nseldel" ${nbSel.size?'':'disabled'}>Delete</button><button class="ghost" data-n="nselmode">Done</button></div>`:''}${docs.length?(nbF=='all'?nbGroups(docs,L):`<div class="ngrid${nbSel?' selmode':''}">${docs.map(d=>nbCard(d)).join('')}</div>`)
-   :`<div class="empty"><h2>${q?'No notes match':'No notes here yet'}</h2><p>${q?'Try another search.':'Import a PDF worksheet or start a new notebook.'}</p></div>`}</div></div>
+   :`<div class="empty">${q?'':art('e-notes')}<h2>${q?'No notes match':'No notes here yet'}</h2><p>${q?'Try another search.':'Import a PDF worksheet or start a new notebook.'}</p></div>`}</div></div>
   <p class="note" style="margin-top:10px">${NS.mode=='cloud'?'Notes are saved to your account, so they follow you to other devices.':'Notes are saved on this device only.'} Up to ${nbMaxT()} per file.</p>`}
 const nbMax=()=>((typeof NS!='undefined'&&NS.mode=='cloud')?30:200)*1048576,nbMaxT=()=>Math.round(nbMax()/1048576)+' MB';
 let thQ=[],thRun=false;const thTried=new Set();
